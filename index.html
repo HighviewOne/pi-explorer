@@ -26,6 +26,18 @@
 
   <a class="skip-link" href="#main">Skip to content</a>
 
+  <!-- Symbols drawn as SVG: some devices have no font for the ankh, star or maths signs -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <defs>
+      <g id="i-ankh" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 11.5C6.5 7.5 8 2 12 2s5.5 5.5 0 9.5zM12 11.5V22M6 13h12"/></g>
+      <path id="i-diamond" fill="currentColor" d="M12 4l7 8-7 8-7-8z"/>
+      <path id="i-star" fill="currentColor" d="M12 2c1 6 4 9 10 10-6 1-9 4-10 10-1-6-4-9-10-10 6-1 9-4 10-10z"/>
+      <path id="i-irrational" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 13c2-5 6-5 9-1s7 4 9-1M8 20l8-16"/>
+      <path id="i-transcendental" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 3v18M7 16l10-8"/>
+      <path id="i-universal" fill="none" stroke="currentColor" stroke-width="2" d="M12 3a9 9 0 100 18 9 9 0 000-18zM12 3v18M3 12h18"/>
+    </defs>
+  </svg>
+
   <!-- Navigation -->
   <nav id="navbar">
     <div class="nav-inner">
@@ -51,7 +63,7 @@
   <section id="hero">
     <div class="floating-digits" id="floatingDigits" aria-hidden="true"></div>
     <div class="hero-content">
-      <img src="logo.svg" class="hero-logo" alt="Pi Explorer — golden pi symbol inside an Egyptian medallion">
+      <img src="logo.svg" class="hero-logo" width="200" height="200" alt="Pi Explorer — golden pi symbol inside an Egyptian medallion">
       <h1 class="hero-title">Pi Explorer</h1>
       <p class="hero-subtitle">A Journey Through the Infinite</p>
       <div class="digit-marquee" aria-hidden="true">
@@ -71,6 +83,7 @@
            href="https://bsky.app/intent/compose?text=Explore%20the%20story%20of%20%CF%80%20%E2%80%94%20from%20ancient%20Egypt%20to%20supercomputers%20%E2%80%94%20and%20test%20how%20many%20digits%20you%20can%20remember%20%F0%9F%94%A2%20highviewone.github.io%2Fpi-explorer%2F%20%23Pi%20%23STEM"
            target="_blank" rel="noopener" aria-label="Share on Bluesky">🦋</a>
         <button class="share-btn share-copy" id="copyBtn" aria-label="Copy link">🔗</button>
+        <span class="sr-only" id="copyStatus" role="status"></span>
       </div>
     </div>
     <div class="hero-pyramids" aria-hidden="true">
@@ -80,7 +93,7 @@
     </div>
   </section>
 
-  <div class="divider" aria-hidden="true"><span>☥ ◆ ☥ ◆ ☥</span></div>
+  <div class="divider" aria-hidden="true"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ankh"/></svg><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-diamond"/></svg><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ankh"/></svg><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-diamond"/></svg><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ankh"/></svg></span></div>
 
   <!-- ═══════════════════════ MYSTERY OF PI ═══════════════════════ -->
   <section id="mystery">
@@ -123,17 +136,17 @@
           <p>Pi's decimal expansion never ends. In November 2025 a computer reached <strong>314 trillion digits</strong> — almost exactly 100π trillion — and it keeps going forever.</p>
         </div>
         <div class="prop-card">
-          <div class="prop-icon" aria-hidden="true">≁</div>
+          <div class="prop-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-irrational"/></svg></div>
           <h3>Irrational</h3>
           <p>Pi cannot be written as a simple fraction. There are no whole numbers p and q where p ÷ q = π exactly.</p>
         </div>
         <div class="prop-card">
-          <div class="prop-icon" aria-hidden="true">∤</div>
+          <div class="prop-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-transcendental"/></svg></div>
           <h3>Transcendental</h3>
           <p>Pi cannot be the solution to any algebraic equation with whole-number coefficients. It <em>transcends</em> algebra itself.</p>
         </div>
         <div class="prop-card">
-          <div class="prop-icon" aria-hidden="true">⊕</div>
+          <div class="prop-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-universal"/></svg></div>
           <h3>Universal</h3>
           <p>Pi appears in physics, probability, statistics, quantum mechanics, and every kind of wave — far beyond circles alone. It is woven into the fabric of the universe.</p>
         </div>
@@ -141,7 +154,7 @@
     </div>
   </section>
 
-  <div class="divider" aria-hidden="true"><span>☥ ◆ ☥ ◆ ☥</span></div>
+  <div class="divider" aria-hidden="true"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ankh"/></svg><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-diamond"/></svg><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ankh"/></svg><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-diamond"/></svg><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ankh"/></svg></span></div>
 
   <!-- ═══════════════════════ HISTORY ═══════════════════════ -->
   <section id="history">
@@ -238,7 +251,7 @@
             <span class="tl-date">c. 480 AD</span>
             <div class="tl-head"><span aria-hidden="true">🏮</span><h3>China — Zu Chongzhi</h3></div>
             <p class="tl-desc">Pins π between 3.1415926 and 3.1415927 — seven decimal places — and gives the fraction 355/113, correct to six. His record would stand for more than 900 years.</p>
-            <span class="tl-val">3.1415926 &lt; π &lt; 3.1415927 &nbsp;✦ World record for 900+ years</span>
+            <span class="tl-val">3.1415926 &lt; π &lt; 3.1415927 &nbsp;<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg> World record for 900+ years</span>
           </div>
         </div>
 
@@ -258,7 +271,7 @@
             <span class="tl-date">1424 AD</span>
             <div class="tl-head"><span aria-hidden="true">🌙</span><h3>Islamic Golden Age — Al-Kashi</h3></div>
             <p class="tl-desc">Jamshīd al-Kāshī of Samarkand computes π to 16 decimal places using a polygon with over 800 million sides.</p>
-            <span class="tl-val">π ≈ 3.1415926535897932 &nbsp;✦ World record</span>
+            <span class="tl-val">π ≈ 3.1415926535897932 &nbsp;<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg> World record</span>
           </div>
         </div>
 
@@ -501,7 +514,7 @@
     </div>
   </section>
 
-  <div class="divider" aria-hidden="true"><span>☥ ◆ ☥ ◆ ☥</span></div>
+  <div class="divider" aria-hidden="true"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ankh"/></svg><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-diamond"/></svg><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ankh"/></svg><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-diamond"/></svg><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ankh"/></svg></span></div>
 
   <!-- ═══════════════════════ FACTS ═══════════════════════ -->
   <section id="facts">
@@ -562,7 +575,7 @@
     </div>
   </section>
 
-  <div class="divider" aria-hidden="true"><span>☥ ◆ ☥ ◆ ☥</span></div>
+  <div class="divider" aria-hidden="true"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ankh"/></svg><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-diamond"/></svg><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ankh"/></svg><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-diamond"/></svg><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ankh"/></svg></span></div>
 
   <!-- ═══════════════════════ CHALLENGE ═══════════════════════ -->
   <section id="challenge">
@@ -590,7 +603,7 @@
             <span class="stat-value" id="currentScore">0</span>
           </div>
           <div class="stat highlight-stat">
-            <span class="stat-label" id="bestLabel">Personal Best ✦</span>
+            <span class="stat-label" id="bestLabel">Personal Best <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg></span>
             <span class="stat-value" id="personalBest">0</span>
             <span class="stat-date" id="bestDate"></span>
           </div>
@@ -639,7 +652,7 @@
 
   <!-- ═══════════════════════ FOOTER ═══════════════════════ -->
   <footer>
-    <div class="divider" aria-hidden="true"><span>☥ ◆ ☥ ◆ ☥</span></div>
+    <div class="divider" aria-hidden="true"><span><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ankh"/></svg><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-diamond"/></svg><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ankh"/></svg><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-diamond"/></svg><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-ankh"/></svg></span></div>
     <div class="footer-inner">
       <div class="footer-pi" aria-hidden="true">π</div>
       <p class="footer-dedication">Made with ∞ love for our <em>Pi Explorer</em></p>

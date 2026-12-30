@@ -189,11 +189,11 @@ em { color: var(--papyrus); font-style: italic; }
   height: auto;
   margin-bottom: 1.6rem;
   animation: logoFloat 5s ease-in-out infinite alternate;
-  filter: drop-shadow(0 0 18px rgba(201,162,39,0.25));
+  filter: drop-shadow(0 0 22px rgba(201,162,39,0.4));  /* static: animating it repaints every frame */
 }
 @keyframes logoFloat {
-  from { transform: translateY(0px);  filter: drop-shadow(0 0 14px rgba(201,162,39,0.2)); }
-  to   { transform: translateY(-10px); filter: drop-shadow(0 0 32px rgba(201,162,39,0.55)); }
+  from { transform: translateY(0); }
+  to   { transform: translateY(-10px); }
 }
 
 .hero-title {
@@ -269,6 +269,16 @@ em { color: var(--papyrus); font-style: italic; }
 .pyramid-lg  { border-width: 0 130px 200px 130px; margin-left: 4%; }
 .pyramid-md  { border-width: 0 100px 155px 100px; margin-left: 3%; }
 
+.icon { width: 1em; height: 1em; vertical-align: -0.125em; overflow: visible; }
+.divider .icon { margin: 0 0.3em; }
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 /* Share buttons */
 .share-row {
   display: flex;
@@ -289,8 +299,8 @@ em { color: var(--papyrus); font-style: italic; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 2.2rem;
-  height: 2.2rem;
+  width: 2.75rem;   /* 44px: comfortable for thumbs */
+  height: 2.75rem;
   border-radius: 50%;
   border: 1px solid var(--border);
   background: rgba(201,162,39,0.06);
@@ -855,7 +865,7 @@ html:not(.js) .arch-controls { display: none; }
 
 .facts-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(258px, 1fr));
+  grid-template-columns: repeat(2, 1fr);  /* 8 cards: always full rows */
   gap: 1.5rem;
 }
 
@@ -1420,8 +1430,10 @@ footer { background: var(--bg-0); }
   .container { padding: 3rem 1.2rem; }
 }
 
-@media (max-width: 480px) {
+@media (max-width: 600px) {
   .facts-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 480px) {
   .egypt-cards { grid-template-columns: 1fr; }
   .properties-grid { grid-template-columns: 1fr; }
   /* study list: row number on its own line, five even columns */

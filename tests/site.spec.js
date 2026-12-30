@@ -272,6 +272,29 @@ test('streak: starts at day 1, extends from yesterday, resets after a gap', asyn
   await expect(page.locator('#streak')).toContainText('Day 1');
 });
 
+/* ── Keys typed in other controls ── */
+
+test('digits typed in the "Start at" menu do not start a run', async ({ page }) => {
+  await page.goto('./');
+  await toGame(page);
+  await page.click('#modePractice');
+  await page.focus('#startSelect');
+  await page.keyboard.press('2');
+  await expect(page.locator('#gameStatus')).toHaveText('Ready');
+});
+
+test('picking a start point with the mouse lets you type straight away', async ({ page }) => {
+  await page.goto('./');
+  await toGame(page);
+  await page.click('#modePractice');
+  await page.locator('#startSelect').dispatchEvent('pointerdown');
+  await page.selectOption('#startSelect', '30');
+  await expect(page.locator('#piDisplayArea')).toBeFocused();
+  await page.keyboard.press(DIGITS[30]);
+  await expect(page.locator('#gameStatus')).toHaveText('Practising');
+  await expect(page.locator('#digitHint')).toContainText('Digit 31 ✓');
+});
+
 /* ── Archimedes ── */
 
 test('Archimedes slider traps π between the polygons', async ({ page }) => {
@@ -295,6 +318,23 @@ test('Archimedes step buttons are big enough to tap', async ({ page }) => {
 });
 
 /* ── Content ── */
+
+test('no symbols that some devices have no font for', async ({ page, request }) => {
+  for (const f of ['index.html', 'script.js', 'logo.svg'])
+    expect(await (await request.get(f)).text(), f).not.toMatch(/[☥✦∤≁⊕]/u);
+  expect(await (await request.get('logo.svg')).text()).not.toMatch(/<text/);
+  await page.goto('./');
+  const missing = await page.evaluate(() => [...document.querySelectorAll('use')]
+    .filter((u) => !document.querySelector(u.getAttribute('href'))).length);
+  expect(missing).toBe(0);
+});
+
+test('copy link button announces success', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('./');
+  await page.click('#copyBtn');
+  await expect(page.locator('#copyStatus')).toHaveText('Link copied');
+});
 
 test('comparison table errors match the values shown', async ({ page }) => {
   await page.goto('./');

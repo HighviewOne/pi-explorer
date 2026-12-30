@@ -33,7 +33,7 @@ const TOTAL = PI_DIGITS.length;
    Challenge runs show all of them; Practice runs only show the ones marked
    anyMode, and only if the run started before `from` (so you typed through it). */
 const MILESTONES = [
-  { at:    5, msg: '☥ Five digits! That\'s already more precise than any value the ancient Egyptians used.' },
+  { at:    5, msg: '✋ Five digits! That\'s already more precise than any value the ancient Egyptians used.' },
   { at:   10, msg: '⚡ 10 digits! You now know more Pi than most people on Earth.' },
   { at:   20, msg: '🔺 20 digits! The Great Pyramid builders would be astonished.' },
   { at:   31, msg: '🌙 31 digits! Nearly double the 16 decimals Al-Kashi computed in 1424.' },
@@ -45,7 +45,7 @@ const MILESTONES = [
   { at:  300, msg: '🏛️ 300 digits! Archimedes would want to shake your hand.' },
   { at:  500, msg: '🔱 500 digits — halfway to a thousand!' },
   { at:  767, from: 761, anyMode: true,
-    msg: '9️⃣ The Feynman Point! Six 9s in a row (digits 762–767) — right where Feynman joked he\'d stop.' },
+    msg: '9️⃣ The Feynman Point! Six 9s in a row (digits 762–767) — right where Feynman is said to have joked he\'d stop.' },
 ];
 
 /* ─── Storage (may be blocked in private windows) ─── */
@@ -174,7 +174,15 @@ el.displayArea.addEventListener('click', () => {
 });
 el.modeChallenge.addEventListener('click', () => setMode('challenge'));
 el.modePractice.addEventListener('click',  () => setMode('practice'));
-el.startSelect.addEventListener('change', resetToIdle);
+/* After picking with a mouse or finger, move to the digit display so typing starts the
+   run. Keyboard users stay in the menu, where each arrow press is a change. */
+let startPickedByPointer = false;
+el.startSelect.addEventListener('pointerdown', () => { startPickedByPointer = true; });
+el.startSelect.addEventListener('keydown',     () => { startPickedByPointer = false; });
+el.startSelect.addEventListener('change', () => {
+  resetToIdle();
+  if (startPickedByPointer) el.displayArea.focus({ preventScroll: true });
+});
 
 /* Only capture digit keys while the challenge is on screen (or its input has focus),
    so typing a number elsewhere on the page doesn't hijack the reader */
@@ -185,6 +193,8 @@ new IntersectionObserver((entries) => {
 /* Keyboard input (desktop) */
 document.addEventListener('keydown', (e) => {
   if (e.ctrlKey || e.altKey || e.metaKey) return;
+  /* keys typed in the "Start at" menu or the Archimedes slider belong to them */
+  if (e.target !== el.hiddenInput && e.target.matches?.('input, select, textarea')) return;
   if (!challengeInView && document.activeElement !== el.hiddenInput) return;
   if ((e.key === 'p' || e.key === 'P') && canPeek()) {
     e.preventDefault();
@@ -416,7 +426,7 @@ function updateStats() {
     el.bestDate.textContent     = peekText();
   } else {
     el.scoreLabel.textContent   = 'Current Score';
-    el.bestLabel.textContent    = 'Personal Best ✦';
+    el.bestLabel.innerHTML      = 'Personal Best <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-star"/></svg>';
     el.currentScore.textContent = pos;
     el.personalBest.textContent = bestScore;
     const when = bestScore > 0 && bestDate ? formatBestDate(bestDate) : '';
@@ -839,10 +849,12 @@ if (copyBtn) {
       return;
     }
     copyBtn.textContent = '✓';
+    document.getElementById('copyStatus').textContent = 'Link copied';
     copyBtn.setAttribute('aria-label', 'Link copied');
     copyBtn.classList.add('copied');
     setTimeout(() => {
       copyBtn.textContent = '🔗';
+      document.getElementById('copyStatus').textContent = '';
       copyBtn.setAttribute('aria-label', 'Copy link');
       copyBtn.classList.remove('copied');
     }, 2000);
