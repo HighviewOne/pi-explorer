@@ -51,6 +51,32 @@ test('the game uses the true first 1,000 digits of π', async ({ page }) => {
   expect(siteDigits.indexOf('999999')).toBe(761);  /* Feynman Point: digits 762–767 */
 });
 
+/* width and height from a PNG file's header */
+function pngSize(file) {
+  const b = fs.readFileSync(path.join(ROOT, file));
+  return [b.readUInt32BE(16), b.readUInt32BE(20)];
+}
+
+test('link preview tags are complete and match the image', async ({ page }) => {
+  await page.goto('./');
+  const meta = (k) => page.locator(`meta[property="${k}"], meta[name="${k}"]`).getAttribute('content');
+  const url = 'https://highviewone.github.io/pi-explorer/';
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', url);
+  expect(await meta('og:url')).toBe(url);
+  expect(await meta('og:image')).toBe(`${url}og-image.png`);
+  expect([Number(await meta('og:image:width')), Number(await meta('og:image:height'))]).toEqual(pngSize('og-image.png'));
+  expect(await meta('og:image:alt')).toBeTruthy();
+  for (const k of ['title', 'description', 'image', 'image:alt'])
+    expect(await meta(`twitter:${k}`), k).toBe(await meta(`og:${k}`));
+});
+
+test('app icons: right sizes, with separate any and maskable versions', () => {
+  const { icons } = JSON.parse(fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'), 'utf8'));
+  for (const i of icons) expect(pngSize(i.src).join('x'), i.src).toBe(i.sizes);
+  expect(icons.map((i) => `${i.purpose} ${i.sizes}`).sort())
+    .toEqual(['any 192x192', 'any 512x512', 'maskable 192x192', 'maskable 512x512']);
+});
+
 test('the deploy workflow publishes every file the site needs', () => {
   const workflow = fs.readFileSync(path.join(ROOT, '.github/workflows/static.yml'), 'utf8');
   const cpLine = workflow.match(/cp ([\s\S]*?) _site\//);

@@ -46,7 +46,8 @@ jobs:
         run: |
           mkdir _site
           cp index.html style.css script.js logo.svg favicon.svg og-image.png \
-             manifest.webmanifest sw.js icon-192.png icon-512.png apple-touch-icon.png _site/
+             manifest.webmanifest sw.js icon-192.png icon-512.png \
+             icon-any-192.png icon-any-512.png apple-touch-icon.png _site/
       - name: Upload static files
         uses: actions/upload-pages-artifact@v5
         with:

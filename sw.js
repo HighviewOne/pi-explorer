@@ -13,6 +13,8 @@ const SITE_FILES = [
   'manifest.webmanifest',
   'icon-192.png',
   'icon-512.png',
+  'icon-any-192.png',
+  'icon-any-512.png',
   'apple-touch-icon.png',
 ];
 const FONT_HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];

@@ -26,7 +26,8 @@ style.css     # styling
 script.js     # interactivity (nav, timeline animations, copy button, Pi Challenge game)
 logo.svg, favicon.svg, og-image.png   # artwork and the social-share preview image
 manifest.webmanifest, sw.js          # installable app + offline support (network-first cache)
-icon-192.png, icon-512.png, apple-touch-icon.png   # home-screen icons, rendered from logo.svg
+icon-192.png, icon-512.png, apple-touch-icon.png   # home-screen icons, rendered from logo.svg (padded: Android crops these)
+icon-any-192.png, icon-any-512.png   # the same, edge to edge, for places that don't crop
 ```
 
 ## Running locally
