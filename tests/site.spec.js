@@ -405,6 +405,43 @@ test('Archimedes slider traps π between the polygons', async ({ page }) => {
   await expect(page.locator('#archInner')).toHaveAttribute('points', /^(\S+ ){95}\S+$/);
 });
 
+test('Archimedes: keep doubling to al-Kashi, with correct digits all the way', async ({ page }) => {
+  await page.goto('./');
+  const num = (s) => BigInt(s.replace('.', '').padEnd(31, '0'));
+  const pi = num('3.' + DIGITS.slice(0, 30));
+  await page.click('.arch-steps button[data-sides="96"]');
+  let sides = 96;
+  for (let i = 0; i < 23; i++) {
+    await page.click('#archDouble');
+    sides *= 2;
+    await expect(page.locator('#archSidesOut')).toHaveText(sides.toLocaleString('en'));
+    const lo = await page.locator('#archLower').textContent();
+    const hi = await page.locator('#archUpper').textContent();
+    expect(num(lo) < pi && pi < num(hi), `${sides}: ${lo} < π < ${hi}`).toBe(true);
+    expect(num(await page.locator('#archGap').textContent())).toBe(num(hi) - num(lo));
+    /* independent check: the inside polygon falls short of π by about π³ ÷ 6n² */
+    const unit = 10 ** -lo.split('.')[1].length;
+    expect(Math.abs(Number(pi - num(lo)) / 1e30 - Math.PI ** 3 / (6 * sides ** 2)), `${sides}`).toBeLessThan(unit);
+  }
+  expect(sides).toBe(805306368);
+  await expect(page.locator('#archStatus')).toContainText('al-Kashi');
+  await expect(page.locator('#archStatus')).toContainText('first 16 decimal places');
+  await page.click('#archDouble');
+  await expect(page.locator('#archSidesOut')).toHaveText('6');
+  await expect(page.locator('#archUpper')).toHaveText('3.46410');
+});
+
+test('Archimedes: record buttons jump, and the slider brings it back', async ({ page }) => {
+  await page.goto('./');
+  await page.click('.arch-steps button[data-sides="3072"]');
+  await expect(page.locator('#archSidesOut')).toHaveText('3,072');
+  await expect(page.locator('#archStatus')).toContainText('Liu Hui');
+  await page.locator('#archSides').fill('7');
+  await expect(page.locator('#archSidesOut')).toHaveText('7');
+  await page.click('#archDouble');
+  await expect(page.locator('#archSidesOut')).toHaveText('12');
+});
+
 test('Archimedes step buttons are big enough to tap', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto('./');

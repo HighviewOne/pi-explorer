@@ -811,10 +811,12 @@ html:not(.js) .arch-controls { display: none; }
   border-bottom: 1px solid rgba(201,162,39,0.1);
 }
 .arch-row dt { font-size: 0.85rem; }
-.arch-row dd { margin: 0; font-family: 'Lato', 'Courier New', monospace; font-weight: 700; letter-spacing: 0.06em; }
+.arch-row dd { margin: 0; text-align: right; overflow-wrap: anywhere; font-family: 'Lato', 'Courier New', monospace; font-weight: 700; letter-spacing: 0.06em; }
 .arch-pi dt, .arch-pi dd { color: var(--gold-lt); }
 .arch-gap { border-bottom: none; }
 .arch-gap dt, .arch-gap dd { color: var(--papyrus-m); font-weight: 400; }
+.arch-double { margin: 0 0 1.2rem; }
+.arch-status { margin-top: 0.8rem; min-height: 3em; font-size: 0.88rem; line-height: 1.5; color: var(--gold-lt); }
 .arch-note { margin-top: 1rem; font-size: 0.82rem; color: var(--papyrus-d); line-height: 1.6; }
 
 .comparison-box {

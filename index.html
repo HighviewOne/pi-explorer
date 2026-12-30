@@ -489,13 +489,20 @@
                 <button type="button" data-sides="48" aria-pressed="false">48</button>
                 <button type="button" data-sides="96" aria-pressed="false">96</button>
               </div>
+              <div class="arch-steps" role="group" aria-label="Later record-setters">
+                <span class="arch-steps-label">Later record-setters:</span>
+                <button type="button" data-sides="3072" aria-pressed="false">Liu Hui: 3,072</button>
+                <button type="button" data-sides="805306368" aria-pressed="false">Al-Kashi: 805,306,368</button>
+              </div>
+              <button type="button" class="fact-btn arch-double" id="archDouble">Keep doubling!</button>
             </div>
             <dl class="arch-readout">
               <div class="arch-row arch-out"><dt>Outside polygon</dt><dd id="archUpper">3.46410</dd></div>
-              <div class="arch-row arch-pi"><dt>π</dt><dd>3.14159…</dd></div>
+              <div class="arch-row arch-pi"><dt>π</dt><dd id="archPi">3.14159…</dd></div>
               <div class="arch-row arch-in"><dt>Inside polygon</dt><dd id="archLower">3.00000</dd></div>
               <div class="arch-row arch-gap"><dt>Size of the trap</dt><dd id="archGap">0.46410</dd></div>
             </dl>
+            <p class="arch-status" id="archStatus" role="status"></p>
             <p class="arch-note">Each number is the polygon's perimeter divided by the circle's diameter. Archimedes did it by hand, doubling 6 → 12 → 24 → 48 → 96 sides, and proved 3 + 10/71 &lt; π &lt; 3 + 1/7 — about 3.1408 &lt; π &lt; 3.1429.</p>
           </div>
         </div>

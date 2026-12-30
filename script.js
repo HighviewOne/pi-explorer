@@ -846,7 +846,45 @@ createFloatingDigits();
   const upper  = document.getElementById('archUpper');
   const lower  = document.getElementById('archLower');
   const gap    = document.getElementById('archGap');
+  const piOut  = document.getElementById('archPi');
+  const status = document.getElementById('archStatus');
+  const dbl    = document.getElementById('archDouble');
   const steps  = document.querySelectorAll('.arch-steps button');
+
+  /* Past 96 sides ordinary numbers run out of digits, so the doubling chain
+     (6, 12, 24 … 3 × 2²⁸) is worked out in whole numbers scaled by 10⁴⁰, with
+     Archimedes' own rule: new outside = 2ab ÷ (a + b), new inside = √(new outside × b) */
+  const SCALE = 10n ** 40n;
+  const isqrt = (v) => {
+    let x = 1n << BigInt(Math.ceil(v.toString(2).length / 2));
+    for (;;) { const y = (x + v / x) >> 1n; if (y >= x) return x; x = y; }
+  };
+  const AL_KASHI = 3 * 2 ** 28;
+  const chain = new Map();
+  for (let n = 6, a = isqrt(12n * SCALE * SCALE), b = 3n * SCALE; n <= AL_KASHI; n *= 2) {
+    chain.set(n, { hi: a, lo: b });
+    a = (2n * a * b) / (a + b);
+    b = isqrt(a * b);
+  }
+  /* scaled whole number → text with d decimal places, rounded down (or up) */
+  const text = (v, d, up = false) => {
+    const unit = 10n ** BigInt(40 - d);
+    const s = ((up ? v + unit - 1n : v) / unit).toString().padStart(d + 1, '0');
+    return `${s.slice(0, -d)}.${s.slice(-d)}`;
+  };
+  /* decimal places on which both polygons agree */
+  const agreed = (lo, hi) => {
+    const x = text(lo, 38), y = text(hi, 38);
+    let i = 0;
+    while (x[i] === y[i]) i++;
+    return Math.max(0, i - 2);
+  };
+  const LANDMARKS = {
+    96:   'This is where Archimedes stopped, around 250 BC.',
+    3072: 'Liu Hui got this far in China in 263 AD.',
+    [AL_KASHI]: 'You\'ve reached al-Kashi\'s polygon from 1424: a world record in its day!',
+  };
+  let sides = Number(slider.value);
 
   /* n vertices on radius R, first one at the top. With the same angles, the
      outer polygon's sides touch the circle half-way between its corners. */
@@ -856,6 +894,18 @@ createFloatingDigits();
   }).join(' ');
 
   function draw(n) {
+    sides = n;
+    steps.forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.sides) === n)));
+    dbl.textContent = n === AL_KASHI ? 'Start again from 6' : 'Keep doubling!';
+    const exact  = chain.get(n);
+    const places = exact ? agreed(exact.lo, exact.hi) : 0;
+    status.textContent = [
+      LANDMARKS[n],
+      places ? `Both polygons agree on the first ${places} decimal place${places === 1 ? '' : 's'} of π.` : '',
+      n === 192 ? 'They look just like the circle now, but the numbers keep closing in.' : '',
+    ].filter(Boolean).join(' ');
+    if (n > 96) { drawBig(n, exact); return; }
+
     const lo = n * Math.sin(Math.PI / n);   /* inside perimeter ÷ diameter */
     const hi = n * Math.tan(Math.PI / n);   /* outside perimeter ÷ diameter */
     inner.setAttribute('points', points(n, 100));
@@ -864,9 +914,32 @@ createFloatingDigits();
     lower.textContent = lo.toFixed(5);
     upper.textContent = hi.toFixed(5);
     gap.textContent   = (hi - lo).toFixed(5);
+    piOut.textContent = '3.14159…';
     slider.setAttribute('aria-valuetext', `${n} sides: π is between ${lo.toFixed(4)} and ${hi.toFixed(4)}`);
-    steps.forEach(b => b.setAttribute('aria-pressed', String(Number(b.dataset.sides) === n)));
   }
+
+  /* More than 96 sides: too close to the circle to draw apart, so only the numbers change */
+  function drawBig(n, { lo, hi }) {
+    /* enough decimals to show the trap's first two digits; rounding the inside down and
+       the outside up means the numbers shown always have π between them */
+    const d = Math.max(5, 42 - (hi - lo).toString().length);
+    const circle = points(96, 100);
+    inner.setAttribute('points', circle);
+    outer.setAttribute('points', circle);
+    out.textContent   = n.toLocaleString('en');
+    lower.textContent = text(lo, d);
+    upper.textContent = text(hi, d, true);
+    piOut.textContent = `3.${PI_DIGITS.slice(0, d)}…`;
+    const scaled = (s) => BigInt(s.replace('.', '')) * 10n ** BigInt(40 - d);
+    gap.textContent   = text(scaled(upper.textContent) - scaled(lower.textContent), d);  /* matches the numbers shown */
+    slider.setAttribute('aria-valuetext', `${out.textContent} sides`);
+  }
+
+  dbl.addEventListener('click', () => {
+    const next = sides === AL_KASHI ? 6 : [...chain.keys()].find(n => n > sides);
+    slider.value = Math.min(next, 96);
+    draw(next);
+  });
 
   slider.addEventListener('input', () => draw(Number(slider.value)));
   steps.forEach(b => b.addEventListener('click', () => {
