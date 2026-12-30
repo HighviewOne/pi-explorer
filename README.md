@@ -13,7 +13,7 @@ Pi Explorer is a single-page, scrollytelling site that turns the story of π int
 - **Hero** — animated floating digits, the medallion logo, and share / copy-link buttons
 - **The Mystery of π** — why π is infinite, irrational, transcendental, and universal
 - **π Through the Ages** — an animated timeline and approximations from Ancient Egypt, Babylon, Israel, Greece, India, China, and the Islamic Golden Age
-- **π Facts & Wonders** — Pi Day, the Feynman Point, and more, plus a Buffon's Needle simulator that finds π by chance
+- **π Facts & Wonders** — Pi Day, the Feynman Point, and more, plus a Buffon's Needle simulator that finds π by chance, and a search for your birthday in the first million digits
 - **The Pi Challenge** — type the first 1,000 digits of π from memory. Challenge mode ends on the first mistake (personal best saved in the browser); Practice mode shows the right digit and keeps going, can start at any block of 10, and marks the groups you slipped on in the study list; the red-group quest clears each one after two clean recalls, and a printable study sheet boxes them, with empty squares to fill in by hand
 
 ## Tech stack
@@ -25,6 +25,7 @@ index.html    # all content and sections
 style.css     # styling
 script.js     # interactivity (nav, timeline animations, copy button, Pi Challenge game)
 logo.svg, favicon.svg, og-image.png   # artwork and the social-share preview image
+pi-million.txt                       # the first million digits after "3.", fetched only for the birthday search
 manifest.webmanifest, sw.js          # installable app + offline support (network-first cache)
 icon-192.png, icon-512.png, apple-touch-icon.png   # home-screen icons, rendered from logo.svg (padded: Android crops these)
 icon-any-192.png, icon-any-512.png   # the same, edge to edge, for places that don't crop

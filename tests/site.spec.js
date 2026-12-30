@@ -96,6 +96,9 @@ test('the deploy workflow publishes every file the site needs', () => {
   }
   for (const icon of manifest.icons) needed.add(icon.src);
   needed.add('sw.js');
+  const js = fs.readFileSync(path.join(ROOT, 'script.js'), 'utf8');
+  for (const [, f] of js.matchAll(/fetch\('([^']+)'\)/g)) needed.add(f);
+  expect(needed.has('pi-million.txt')).toBe(true);
 
   for (const f of needed) {
     expect(published.has(f), `${f} is missing from the cp line in static.yml`).toBe(true);
@@ -451,6 +454,81 @@ test('Archimedes step buttons are big enough to tap', async ({ page }) => {
   }
 });
 
+/* ── Find your birthday ── */
+
+const MILLION = fs.readFileSync(path.join(ROOT, 'pi-million.txt'), 'utf8');
+const search = async (page, month, day, year = '') => {
+  await page.selectOption('#bdayMonth', String(month));
+  await page.selectOption('#bdayDay', String(day));
+  await page.fill('#bdayYear', year);
+  await page.click('#bdayForm button');
+};
+
+test('birthday: the million digits are right, and every claim about them holds', () => {
+  expect(MILLION).toMatch(/^\d{1000000}$/);
+  expect(MILLION.slice(0, 1000)).toBe(DIGITS.slice(0, 1000));
+  expect(MILLION.slice(-10)).toBe('5779458151');
+  const two = (n) => String(n).padStart(2, '0');
+  let dates = 0, missing = 0;
+  for (let t = Date.UTC(2000, 0, 1); t < Date.UTC(2100, 0, 1); t += 864e5) {
+    const d = new Date(t), mm = two(d.getUTCMonth() + 1), dd = two(d.getUTCDate()), yy = two(d.getUTCFullYear() % 100);
+    if (yy === '00') expect(MILLION.includes(mm + dd), mm + dd).toBe(true);   /* all 366 */
+    if (d.getUTCDate() % 5) continue;                                        /* a fifth is plenty */
+    dates++;
+    if (!MILLION.includes(mm + dd + yy) && !MILLION.includes(dd + mm + yy)) missing++;
+  }
+  expect(Math.abs(missing / dates - 1 / 7)).toBeLessThan(0.015);
+});
+
+test('birthday: finds dates, says so when the year is missing, keeps the date private', async ({ page }) => {
+  const urls = [];
+  page.on('request', r => urls.push(r.url()));
+  await page.goto('./');
+  await page.click('a.fact-btn[href="#birthday"]');
+  await expect(page.locator('#bdayForm')).toBeInViewport();
+  expect(urls.some(u => u.includes('million'))).toBe(false);   /* only fetched when searching */
+
+  await search(page, 3, 14);
+  const at = MILLION.indexOf('0314') + 1;
+  await expect(page.locator('#bdayStatus')).toHaveText(`Found March 14 in π, starting at digit ${at.toLocaleString('en')}!`);
+  await expect(page.locator('.bday-digits mark')).toHaveText('0314');
+  await expect(page.locator('.bday-digits')).toContainText(MILLION.slice(at - 1, at + 8));
+
+  await search(page, 3, 14, '1879');
+  await expect(page.locator('.bday-result')).toHaveCount(3);
+  for (const [i, code] of [[1, '031479'], [2, '140379']]) {
+    const p = MILLION.indexOf(code) + 1;
+    await expect(page.locator('.bday-result').nth(i)).toContainText(p ? `Starts at digit ${p.toLocaleString('en')}.` : 'Not in the first million');
+  }
+
+  await search(page, 2, 29, '2013');
+  await expect(page.locator('#bdayStatus')).toContainText('no February 29 in 2013');
+  await expect(page.locator('.bday-result')).toHaveCount(0);
+  await search(page, 2, 29, '13');
+  await expect(page.locator('#bdayStatus')).toContainText('four digits');
+  await page.selectOption('#bdayMonth', '4');                  /* 30 days, day kept */
+  await expect(page.locator('#bdayDay option')).toHaveCount(30);
+  await expect(page.locator('#bdayDay')).toHaveValue('29');
+
+  expect(urls.filter(u => u.includes('million'))).toHaveLength(1);
+  expect(urls.every(u => !/\?|1879/.test(u.replace(/^https:\/\/fonts.*/, '')))).toBe(true);
+  expect(await page.evaluate(() => JSON.stringify(localStorage))).not.toContain('1879');
+});
+
+test('birthday: a failed download says so, and trying again works', async ({ browser, baseURL }) => {
+  /* the service worker would fetch around the blocked route */
+  const context = await browser.newContext({ baseURL, serviceWorkers: 'block' });
+  const page = await context.newPage();
+  await page.route('**/pi-million.txt', r => r.abort());
+  await page.goto('./');
+  await search(page, 12, 3);
+  await expect(page.locator('#bdayStatus')).toContainText("couldn't be loaded");
+  await page.unroute('**/pi-million.txt');
+  await page.click('#bdayForm button');
+  await expect(page.locator('#bdayStatus')).toContainText('starting at digit 60,872');
+  await context.close();
+});
+
 /* ── Printable study sheet ── */
 
 test('study sheet: prints the chosen digits, boxes the red groups, adds blanks', async ({ page }) => {
@@ -690,10 +768,15 @@ test('works offline after one visit', async ({ page, context }) => {
   await page.evaluate(() => navigator.serviceWorker.ready);
   await page.reload();               /* now controlled by the service worker */
   await page.waitForTimeout(500);
+  await search(page, 3, 14);        /* one search keeps the million digits for offline use */
+  await expect(page.locator('#bdayStatus')).toContainText('Found March 14');
+  await page.waitForTimeout(500);
   await context.setOffline(true);
   await page.reload();
   await expect(page).toHaveTitle(/Pi Explorer/);
   expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe('rgb(9, 4, 1)');
+  await search(page, 7, 4);
+  await expect(page.locator('#bdayStatus')).toContainText('Found July 4');
   await toGame(page);
   await type(page, DIGITS.slice(0, 5));
   await expect(page.locator('#currentScore')).toHaveText('5');

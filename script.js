@@ -1116,6 +1116,107 @@ createFloatingDigits();
 })();
 
 /* ═══════════════════════════════════════════
+   FIND YOUR BIRTHDAY IN π
+   pi-million.txt (the million digits after "3.") is fetched on the first search only.
+   The date never leaves the page: nothing is stored or sent
+   ═══════════════════════════════════════════ */
+(function () {
+  const form = document.getElementById('bdayForm');
+  if (!form) return;
+  const monthEl = document.getElementById('bdayMonth');
+  const dayEl   = document.getElementById('bdayDay');
+  const yearEl  = document.getElementById('bdayYear');
+  const status  = document.getElementById('bdayStatus');
+  const results = document.getElementById('bdayResults');
+  const MONTHS  = ['January', 'February', 'March', 'April', 'May', 'June', 'July',
+    'August', 'September', 'October', 'November', 'December'];
+  const two    = (n) => String(n).padStart(2, '0');
+  const daysIn = (m) => new Date(2000, m, 0).getDate();   /* 2000 was a leap year */
+  const leap   = (y) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  let digits = null, search = 0;
+
+  MONTHS.forEach((name, i) => monthEl.add(new Option(name, i + 1)));
+  function fillDays() {
+    const keep = Number(dayEl.value) || 1, last = daysIn(Number(monthEl.value));
+    dayEl.replaceChildren();
+    for (let d = 1; d <= last; d++) dayEl.add(new Option(d, d));
+    dayEl.value = Math.min(keep, last);
+  }
+  monthEl.addEventListener('change', fillDays);
+  fillDays();
+
+  async function load() {
+    if (digits) return digits;
+    const res = await fetch('pi-million.txt');
+    const text = res.ok ? (await res.text()).trim() : '';
+    if (text.length !== 1000000 || !text.startsWith(PI_DIGITS)) throw new Error('digits not loaded');
+    return (digits = text);
+  }
+
+  /* one result: what was looked for, where it is, and the digits around it */
+  function show(label, code) {
+    const at  = digits.indexOf(code);
+    const box = document.createElement('div');
+    box.className = 'bday-result';
+    const head = document.createElement('p');
+    head.append(`${label}: `, Object.assign(document.createElement('strong'), { textContent: code }));
+    const where = document.createElement('p');
+    box.append(head);
+    if (at < 0) {
+      where.textContent = 'Not in the first million digits. It may be waiting further on!';
+    } else {
+      const strip = document.createElement('p');
+      strip.className = 'bday-digits';
+      const mark = Object.assign(document.createElement('mark'), { textContent: code });
+      strip.append(at > 5 ? '…' : '3.', digits.slice(Math.max(0, at - 5), at), mark,
+        digits.slice(at + code.length, at + code.length + 5) + '…');
+      where.textContent = `Starts at digit ${(at + 1).toLocaleString('en')}.` +
+        (at + code.length <= TOTAL ? ' That\'s inside the 1,000 digits of the Pi Challenge!' : '');
+      box.append(strip);
+    }
+    box.append(where);
+    results.append(box);
+    return at;
+  }
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const mine = ++search;
+    const m = Number(monthEl.value), d = Number(dayEl.value), year = yearEl.value.trim();
+    results.replaceChildren();
+    if (year && !/^\d{4}$/.test(year)) {
+      status.textContent = 'Type the year with four digits, or leave it empty.';
+      yearEl.focus();
+      return;
+    }
+    if (year && m === 2 && d === 29 && !leap(Number(year))) {
+      status.textContent = `There was no February 29 in ${year}. Try another year.`;
+      return;
+    }
+    if (!digits) status.textContent = 'Fetching a million digits of π…';
+    try {
+      await load();
+    } catch {
+      if (mine === search) status.textContent = 'The digits couldn\'t be loaded. Check your internet connection and try again.';
+      return;
+    }
+    if (mine !== search) return;   /* a newer search has taken over */
+    const date = `${MONTHS[m - 1]} ${d}`;
+    const at = show('Month and day', two(m) + two(d));
+    if (!year) {
+      status.textContent = `Found ${date} in π, starting at digit ${(at + 1).toLocaleString('en')}!`;
+      return;
+    }
+    const yy = year.slice(2), first = two(m) + two(d) + yy, second = two(d) + two(m) + yy;
+    let full = show('Month, day and year', first) >= 0;
+    if (second !== first) full = show('Day, month and year', second) >= 0 || full;
+    status.textContent = full
+      ? `Found ${date}, ${year} in π, year and all!`
+      : `Found ${date} in π, but not with the year this time.`;
+  });
+})();
+
+/* ═══════════════════════════════════════════
    NAVBAR — subtle shadow on scroll
    ═══════════════════════════════════════════ */
 const navBar = document.getElementById('navbar');

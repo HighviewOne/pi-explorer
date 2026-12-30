@@ -520,6 +520,7 @@
           <div class="fact-num">1</div>
           <h3>Pi Day</h3>
           <p>March 14 (3/14) is celebrated as Pi Day worldwide. It is also the birthday of <strong>Albert Einstein</strong>! On March 14, 2015 at 9:26:53 AM the date and time spelled out 3.141592653 — a once-in-a-century Pi moment.</p>
+          <a class="fact-btn" href="#birthday">Find your birthday in π</a>
         </div>
 
         <div class="fact-card">
@@ -592,6 +593,21 @@
             <p class="arch-note">This is real chance, so everyone gets a different answer. The simulator never uses π to drop a needle: it picks a random spot and a random direction, and π turns up by itself.</p>
           </div>
         </div>
+      </div>
+
+      <!-- ── Find your birthday ── -->
+      <div class="arch-box bday-box" id="birthday">
+        <h3>Find Your Birthday in π</h3>
+        <p class="arch-intro">Somewhere in π's digits is your birthday. Pick a date and search the first million.</p>
+        <form class="bday-form" id="bdayForm" autocomplete="off" novalidate>
+          <label class="print-field">Month <select id="bdayMonth"></select></label>
+          <label class="print-field">Day <select id="bdayDay"></select></label>
+          <label class="print-field">Year (optional) <input type="text" id="bdayYear" inputmode="numeric" maxlength="4" size="5"></label>
+          <button type="submit" class="fact-btn">Search π</button>
+        </form>
+        <p class="arch-status bday-status" id="bdayStatus" role="status"></p>
+        <div id="bdayResults"></div>
+        <p class="arch-note">Every month and day turns up in the first million digits, even February 29. Add the year and it gets harder: about 1 date in 7 isn't there either way round. Your birthday stays on this device: it isn't saved or sent anywhere.</p>
       </div>
     </div>
   </section>
