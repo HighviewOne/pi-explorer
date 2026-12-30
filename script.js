@@ -104,7 +104,27 @@ function loadMissed() {
   } catch { return new Set(); }
 }
 function saveMissed() {
-  try { localStorage.setItem(MISSED_KEY, JSON.stringify([...missedGroups])); } catch { /* not persisted */ }
+  try {
+    localStorage.setItem(MISSED_KEY, JSON.stringify([...missedGroups]));
+    localStorage.setItem(HALF_KEY, JSON.stringify([...halfGroups]));
+  } catch { /* not persisted */ }
+}
+
+/* Red groups recalled cleanly once in a drill; a second clean recall clears them */
+const HALF_KEY = 'piExplorerHalf';
+function loadHalf() {
+  try {
+    const arr = JSON.parse(localStorage.getItem(HALF_KEY) || '[]');
+    return new Set(Array.isArray(arr) ? arr.filter(n => missedGroups.has(n)) : []);
+  } catch { return new Set(); }
+}
+
+/* A slip or a peek: the group is red again, and any clean recall no longer counts */
+function addMissed(g) {
+  missedGroups.add(g);
+  halfGroups.delete(g);
+  refGroups[g]?.classList.remove('half');
+  saveMissed();
 }
 
 /* ─── Game state ─── */
@@ -118,6 +138,7 @@ let bestDate    = loadBestDate();
 let runStartBest = bestScore;   /* best before this run, to detect a true new record */
 let mileSeen    = new Set();
 let missedGroups = loadMissed();
+let halfGroups   = loadHalf();   /* always a subset of missedGroups */
 let streak      = loadStreak();
 let peeks       = 0;             /* practice: digits revealed with Peek this run */
 let peekedPos   = -1;            /* index currently revealed by Peek, or -1 */
@@ -149,6 +170,7 @@ const el = {
   startSelect:   document.getElementById('startSelect'),
   drillBtn:      document.getElementById('drillBtn'),
   refDrillBtn:   document.getElementById('refDrillBtn'),
+  quest:         document.getElementById('quest'),
   peekBtn:       document.getElementById('peekBtn'),
   peekDigit:     document.getElementById('peekDigit'),
   streak:        document.getElementById('streak'),
@@ -345,8 +367,7 @@ function correct(d) {
   appendDigit(d, helped ? 'digit-peeked' : 'digit-ok', pos);
   markRef(pos, helped);
   if (helped) {
-    missedGroups.add(Math.floor(pos / 5));
-    saveMissed();
+    addMissed(Math.floor(pos / 5));
   } else {
     clean++;
   }
@@ -372,8 +393,7 @@ function slip(want) {
   slips++;
   appendDigit(want, 'digit-miss', pos);
   markRef(pos, true);
-  missedGroups.add(Math.floor(pos / 5));
-  saveMissed();
+  addMissed(Math.floor(pos / 5));
   pos++;
   shake();
   if (drill) { drill.hadSlip = true; drillStep(want); return; }
@@ -470,6 +490,9 @@ function refreshDrillBtn() {
     btn.hidden = n === 0 || !!drill;
     btn.textContent = `Drill my red groups (${n})`;
   }
+  const half = halfGroups.size;
+  el.quest.hidden = n === 0;
+  el.quest.textContent = `Red-group quest: ${n} left` + (half ? ` · ${half} halfway there` : '');
 }
 
 function startDrill() {
@@ -493,7 +516,7 @@ function nextDrillGroup() {
   showContext();
   el.cursor.style.display   = 'inline';
   el.gameStatus.textContent = 'Drilling';
-  el.digitHint.textContent  = `Drill: type digits ${start + 1}–${start + 5}…`;
+  el.digitHint.textContent  = `Drill: type digits ${start + 1}–${start + 5}… (clean recall ${halfGroups.has(drill.queue[0]) ? 2 : 1} of 2)`;
   scrollRefTo(start);
   active = true;
   updateStats();
@@ -515,15 +538,23 @@ function drillStep(want) {
   if (drill.hadSlip) {
     drill.queue.push(g);
     el.digitHint.textContent = `Not quite — digits ${start + 1}–${start + 5} will come round again.`;
+  } else if (!halfGroups.has(g)) {
+    halfGroups.add(g);
+    saveMissed();
+    refGroups[g].classList.add('half');
+    drill.queue.push(g);
+    el.digitHint.textContent = `✓ Digits ${start + 1}–${start + 5}: halfway! One more clean recall clears them.`;
   } else {
     missedGroups.delete(g);
+    halfGroups.delete(g);
     saveMissed();
-    refGroups[g].classList.remove('missed');
+    refGroups[g].classList.remove('missed', 'half');
     refGroups[g].classList.add('lit');
     drill.cleared++;
     el.digitHint.textContent = `✓ Digits ${start + 1}–${start + 5} cleared!`;
   }
   updateStats();
+  refreshDrillBtn();
   if (drill.queue.length) drill.timer = setTimeout(nextDrillGroup, 900);
   else finishDrill();
 }
@@ -535,7 +566,7 @@ function finishDrill() {
   el.gameStatus.textContent = 'Complete!';
   el.cursor.style.display   = 'none';
   el.gameMsg.className = 'game-msg best';
-  el.gameMsg.innerHTML = `🎉 <strong>All red groups cleared!</strong> You drilled ${n} group${n === 1 ? '' : 's'} until ${n === 1 ? 'it was' : 'they were'} perfect.`;
+  el.gameMsg.innerHTML = `🎉 <strong>Quest complete! All red groups cleared!</strong> You recalled ${n === 1 ? 'the last group' : `${n} groups`} cleanly, twice${n === 1 ? '' : ' each'}.`;
   celebrate(true);
   el.startBtn.textContent  = 'Start Practice';
   el.digitHint.textContent = 'Pick a starting point, then press a digit key or click Start Practice.';
@@ -728,8 +759,9 @@ function buildStartSelect() {
 }
 
 function resetRef() {
-  for (const g of refGroups) g.classList.remove('lit', 'missed');
+  for (const g of refGroups) g.classList.remove('lit', 'missed', 'half');
   for (const i of missedGroups) refGroups[i]?.classList.add('missed');
+  for (const i of halfGroups) refGroups[i]?.classList.add('half');
 }
 
 /* Called after digit index i has been typed */

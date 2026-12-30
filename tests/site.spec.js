@@ -175,7 +175,7 @@ test('practice: can start part-way through', async ({ page }) => {
   await expect(page.locator('#milestoneMsg')).toContainText('Feynman Point');
 });
 
-test('drill: repeats a group until it is perfect, then clears it', async ({ page }) => {
+test('drill: a group clears after two clean recalls, with others in between', async ({ page }) => {
   await page.goto('./');
   await page.evaluate(() => localStorage.setItem('piExplorerMissed', '[0,2]'));
   await page.reload();
@@ -194,14 +194,45 @@ test('drill: repeats a group until it is perfect, then clears it', async ({ page
   await expect(page.locator('#digitHint')).toContainText('digits 11–15');
 
   await type(page, DIGITS.slice(10, 15));
+  await expect(page.locator('#digitHint')).toContainText('halfway');
+  await expect(page.locator('.ref-group.half')).toHaveCount(1);
+  await expect(page.locator('#quest')).toHaveText('Red-group quest: 2 left · 1 halfway there');
+  await expect(page.locator('#digitHint')).toContainText('digits 1–5… (clean recall 1 of 2)');
+  await type(page, DIGITS.slice(0, 5));
+  await expect(page.locator('#digitHint')).toContainText('digits 11–15… (clean recall 2 of 2)');
+  await type(page, DIGITS.slice(10, 15));
   await expect(page.locator('#digitHint')).toContainText('cleared');
-  await expect(page.locator('#digitHint')).toContainText('digits 1–5');
+  await expect(page.locator('#currentScore')).toHaveText('1');
+  await expect(page.locator('#digitHint')).toContainText('digits 1–5… (clean recall 2 of 2)');
   await type(page, DIGITS.slice(0, 5));
 
+  await expect(page.locator('#quest')).toBeHidden();
   await expect(page.locator('#gameMsg')).toContainText('All red groups cleared');
   await expect(page.locator('#drillBtn')).toBeHidden();
   await expect(page.locator('.ref-group.missed')).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('piExplorerMissed'))).toBe('[]');
+  expect(await page.evaluate(() => localStorage.getItem('piExplorerHalf'))).toBe('[]');
+});
+
+test('quest: halfway progress survives a reload, and a slip resets it', async ({ page }) => {
+  await page.goto('./');
+  await page.evaluate(() => localStorage.setItem('piExplorerMissed', '[0,2]'));
+  await page.reload();
+  await expect(page.locator('#quest')).toHaveText('Red-group quest: 2 left');
+  await page.click('#refDrillBtn');
+  await type(page, DIGITS.slice(0, 5));
+  await expect(page.locator('#digitHint')).toContainText('halfway');
+  await page.reload();
+  await expect(page.locator('#quest')).toHaveText('Red-group quest: 2 left · 1 halfway there');
+  await expect(page.locator('.ref-group.half')).toHaveText('14159');
+
+  await page.click('#refDrillBtn');
+  await expect(page.locator('#digitHint')).toContainText('clean recall 2 of 2');
+  await page.keyboard.press(wrongDigit(DIGITS[0]));
+  await type(page, DIGITS.slice(1, 5));
+  await expect(page.locator('#digitHint')).toContainText('come round again');
+  await expect(page.locator('#quest')).toHaveText('Red-group quest: 2 left');
+  await expect(page.locator('.ref-group.half')).toHaveCount(0);
 });
 
 for (const width of [1280, 390]) {
@@ -219,6 +250,8 @@ for (const width of [1280, 390]) {
     await expect(page.locator('#hiddenInput')).toBeFocused();
     await expect(page.locator('#piDisplayArea')).toBeInViewport({ ratio: 1 });
     await expect(page.locator('#refDrillBtn')).toBeHidden();
+    await type(page, DIGITS.slice(10, 15));
+    await expect(page.locator('#digitHint')).toContainText('clean recall 2 of 2');
     await type(page, DIGITS.slice(10, 15));
     await expect(page.locator('#gameMsg')).toContainText('All red groups cleared');
     await expect(page.locator('#refDrillBtn')).toBeHidden();

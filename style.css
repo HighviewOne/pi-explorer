@@ -1314,6 +1314,13 @@ html:not(.js) .fact-btn { display: none; }
   border-color: rgba(200,80,60,0.5);
 }
 
+/* recalled cleanly once: dashed border as well as colour, so it doesn't rely on colour alone */
+.ref-group.half {
+  color: var(--gold-lt);
+  background: linear-gradient(to right, rgba(201,162,39,0.2) 50%, rgba(139,26,0,0.3) 50%);
+  border: 1px dashed var(--gold);
+}
+
 .ref-note {
   margin-top: 0.8rem;
   font-size: 0.8rem;
@@ -1322,6 +1329,14 @@ html:not(.js) .fact-btn { display: none; }
 }
 
 .ref-drill-btn { margin-top: 0.8rem; min-height: 2.75rem; }
+
+.quest {
+  margin-top: 0.9rem;
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.88rem;
+  letter-spacing: 0.05em;
+  color: var(--gold-lt);
+}
 
 /* Shake animation */
 @keyframes shake {
