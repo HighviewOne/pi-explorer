@@ -814,6 +814,24 @@ html:not(.js) .arch-controls { display: none; }
 .arch-pi dt, .arch-pi dd { color: var(--gold-lt); }
 .arch-gap { border-bottom: none; }
 .arch-gap dt, .arch-gap dd { color: var(--papyrus-m); font-weight: 400; }
+/* Buffon's Needle simulator */
+a.fact-btn { display: inline-flex; align-items: center; text-decoration: none; }
+.needle-box { margin: 3rem 0 0; }
+.needle-hit, .needle-hit dt, .needle-hit dd { color: #ff8070; }
+.needle-canvas {
+  display: block;
+  width: 100%;
+  max-width: 440px;
+  aspect-ratio: 4 / 3;
+  margin: 0 auto;
+  background: var(--bg-0);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+}
+.needle-btns { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.2rem; }
+.needle-btns .fact-btn { margin-top: 0; }
+html:not(.js) .needle-box { display: none; }
+
 .arch-double { margin: 0 0 1.2rem; }
 .arch-status { margin-top: 0.8rem; min-height: 3em; font-size: 0.88rem; line-height: 1.5; color: var(--gold-lt); }
 .arch-note { margin-top: 1rem; font-size: 0.82rem; color: var(--papyrus-d); line-height: 1.6; }

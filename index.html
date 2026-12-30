@@ -551,6 +551,7 @@
           <div class="fact-num">6</div>
           <h3>Buffon's Needle</h3>
           <p>Drop a needle of length L onto parallel lines spaced L apart. The probability of it crossing a line is exactly <strong>2/π ≈ 63.66%</strong>. This surprising connection lets you calculate Pi using pure physical chance — a technique called the Monte Carlo method!</p>
+          <a class="fact-btn" href="#buffon">Drop some needles</a>
         </div>
 
         <div class="fact-card">
@@ -565,6 +566,32 @@
           <p>In 1897 the Indiana House of Representatives voted 67–0 for a bill whose geometry made Pi equal <strong>3.2</strong>. Clarence Waldo, a mathematics professor from Purdue, happened to be visiting the State House and explained the mistake to the senators. They postponed the bill indefinitely, and it never became law.</p>
         </div>
 
+      </div>
+
+      <!-- ── Buffon's Needle simulator ── -->
+      <div class="arch-box needle-box" id="buffon">
+        <h3>Find π by Dropping Needles</h3>
+        <p class="arch-intro">Every needle is exactly as long as the gap between the lines. Drop some at random and count how many <span class="needle-hit">cross a line</span>. Then π ≈ 2 × needles dropped ÷ needles that crossed.</p>
+        <div class="arch-layout">
+          <canvas class="needle-canvas" id="needleCanvas" role="img" aria-label="Needles scattered at random over evenly spaced lines"></canvas>
+          <div class="arch-panel">
+            <div class="needle-btns" role="group" aria-label="Drop needles">
+              <button type="button" class="fact-btn" data-drop="1">Drop 1</button>
+              <button type="button" class="fact-btn" data-drop="10">Drop 10</button>
+              <button type="button" class="fact-btn" data-drop="100">Drop 100</button>
+              <button type="button" class="fact-btn" data-drop="1000">Drop 1,000</button>
+              <button type="button" class="fact-btn" id="needleReset">Start again</button>
+            </div>
+            <dl class="arch-readout">
+              <div class="arch-row"><dt>Needles dropped</dt><dd id="needleCount">0</dd></div>
+              <div class="arch-row needle-hit"><dt>Crossed a line</dt><dd id="needleHits">0</dd></div>
+              <div class="arch-row arch-pi"><dt>Your estimate of π</dt><dd id="needlePi">—</dd></div>
+              <div class="arch-row arch-gap"><dt>Away from π by</dt><dd id="needleOff">—</dd></div>
+            </dl>
+            <p class="arch-status" id="needleStatus" role="status"></p>
+            <p class="arch-note">This is real chance, so everyone gets a different answer. The simulator never uses π to drop a needle: it picks a random spot and a random direction, and π turns up by itself.</p>
+          </div>
+        </div>
       </div>
     </div>
   </section>

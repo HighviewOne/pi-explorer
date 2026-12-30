@@ -451,6 +451,47 @@ test('Archimedes step buttons are big enough to tap', async ({ page }) => {
   }
 });
 
+/* ── Buffon's Needle ── */
+
+/* same "random" numbers every run, so the test can't fail by bad luck */
+const seedRandom = (page) => page.addInitScript(() => {
+  let s = 12345;
+  Math.random = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+});
+const readNumber = async (page, sel) => Number((await page.locator(sel).textContent()).replace(/,/g, ''));
+
+test("Buffon's Needle: 10,000 needles land near π", async ({ page }) => {
+  await seedRandom(page);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+  for (let i = 1; i <= 10; i++) {
+    await page.click('#buffon [data-drop="1000"]');
+    await expect(page.locator('#needleCount')).toHaveText((i * 1000).toLocaleString('en'));
+  }
+  const hits = await readNumber(page, '#needleHits');
+  expect(Math.abs(hits / 10000 - 2 / Math.PI)).toBeLessThan(0.0193);  /* 4 standard errors */
+  const guess = await readNumber(page, '#needlePi');
+  expect(guess).toBeCloseTo(20000 / hits, 3);
+  expect(await readNumber(page, '#needleOff')).toBeCloseTo(Math.abs(guess - Math.PI), 3);
+  await expect(page.locator('#needleStatus')).toContainText('being off by about 0.024 is normal');
+});
+
+test("Buffon's Needle: animated drops all land, and Start again clears them", async ({ page }) => {
+  await page.goto('./');
+  await page.click('a.fact-btn[href="#buffon"]');
+  await expect(page.locator('#needleCanvas')).toBeInViewport();
+  await page.click('#buffon [data-drop="100"]');
+  await page.click('#buffon [data-drop="10"]');   /* while the first batch is falling */
+  await expect(page.locator('#needleCount')).toHaveText('110');
+  await expect(page.locator('#needleStatus')).toContainText('110 needles');
+  await page.click('#buffon [data-drop="1000"]');
+  await page.click('#needleReset');               /* also cancels needles still falling */
+  await page.waitForTimeout(300);
+  await expect(page.locator('#needleCount')).toHaveText('0');
+  await expect(page.locator('#needlePi')).toHaveText('—');
+  await expect(page.locator('#needleStatus')).toHaveText('');
+});
+
 /* ── Content ── */
 
 test('timeline: every entry links to a card that names it', async ({ page }) => {

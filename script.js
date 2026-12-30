@@ -950,6 +950,106 @@ createFloatingDigits();
 })();
 
 /* ═══════════════════════════════════════════
+   BUFFON'S NEEDLE
+   Needle length = gap between lines = 1 unit, so the chance of crossing is 2 ÷ π
+   ═══════════════════════════════════════════ */
+(function () {
+  const canvas = document.getElementById('needleCanvas');
+  if (!canvas) return;
+  const ctx     = canvas.getContext('2d');
+  const countEl = document.getElementById('needleCount');
+  const hitsEl  = document.getElementById('needleHits');
+  const piEl    = document.getElementById('needlePi');
+  const offEl   = document.getElementById('needleOff');
+  const status  = document.getElementById('needleStatus');
+  const ROWS    = 6;      /* lines on the board, at heights 0.5, 1.5, … 5.5 */
+  const SHOWN   = 300;    /* draw only the newest needles, or the board fills up */
+  const calm    = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let dropped = 0, hits = 0, waiting = 0, frame = 0;
+  let needles = [];
+
+  /* A random direction without using π: pick points in a square until one lands
+     inside the circle, then point the needle that way */
+  function direction() {
+    for (;;) {
+      const x = Math.random() * 2 - 1, y = Math.random() * 2 - 1;
+      const r = Math.hypot(x, y);
+      if (r > 0.01 && r <= 1) return [x / r, y / r];
+    }
+  }
+
+  function dropOne() {
+    const [dx, dy] = direction();
+    const y = Math.random() * ROWS;                      /* height of the needle's middle */
+    const toLine = Math.abs(y - (Math.floor(y) + 0.5));  /* distance to the nearest line */
+    const hit = toLine <= Math.abs(dy) / 2;
+    needles.push({ x: Math.random(), y, dx, dy, hit });
+    if (needles.length > SHOWN) needles.shift();
+    dropped++;
+    if (hit) hits++;
+  }
+
+  function paint() {
+    const scale = window.devicePixelRatio || 1;
+    const w = canvas.clientWidth, h = canvas.clientHeight;
+    canvas.width  = Math.round(w * scale);
+    canvas.height = Math.round(h * scale);
+    ctx.scale(scale, scale);
+    const unit = h / ROWS;
+    const line = (x1, y1, x2, y2) => { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke(); };
+    ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(201,162,39,0.55)';
+    ctx.lineWidth = 1;
+    for (let i = 0; i < ROWS; i++) line(0, (i + 0.5) * unit, w, (i + 0.5) * unit);
+    for (const n of needles) {
+      /* crossing needles are thicker as well as a different colour */
+      ctx.strokeStyle = n.hit ? '#ff8070' : 'rgba(95,208,208,0.6)';
+      ctx.lineWidth   = n.hit ? 2.5 : 1.25;
+      const cx = n.x * w, cy = n.y * unit, ax = (n.dx * unit) / 2, ay = (n.dy * unit) / 2;
+      line(cx - ax, cy - ay, cx + ax, cy + ay);
+    }
+    countEl.textContent = dropped.toLocaleString('en');
+    hitsEl.textContent  = hits.toLocaleString('en');
+    const guess = hits ? (2 * dropped) / hits : 0;
+    piEl.textContent  = hits ? guess.toFixed(4) : '—';
+    offEl.textContent = hits ? Math.abs(guess - Math.PI).toFixed(4) : '—';
+  }
+
+  /* Said once each batch has landed, so screen readers aren't flooded */
+  function report() {
+    if (!dropped) { status.textContent = ''; return; }
+    if (!hits)    { status.textContent = 'No needle has crossed a line yet. Drop some more!'; return; }
+    /* typical error of the estimate: about 2.37 ÷ √needles */
+    const usual = 2.37 / Math.sqrt(dropped);
+    status.textContent = dropped < 30
+      ? `Your estimate is ${piEl.textContent}. With so few needles it jumps around a lot. Keep going!`
+      : `Your estimate is ${piEl.textContent}. With ${countEl.textContent} needles, being off by about ${usual.toFixed(usual < 0.1 ? 3 : 2)} is normal. One more correct digit takes about 100 times as many needles.`;
+  }
+
+  function step() {
+    const n = calm.matches ? waiting : Math.min(waiting, Math.max(1, Math.ceil(waiting / 20)));
+    for (let i = 0; i < n; i++) dropOne();
+    waiting -= n;
+    paint();
+    frame = waiting ? requestAnimationFrame(step) : 0;
+    if (!waiting) report();
+  }
+
+  document.querySelectorAll('#buffon [data-drop]').forEach(b => b.addEventListener('click', () => {
+    waiting += Number(b.dataset.drop);
+    if (!frame) frame = requestAnimationFrame(step);
+  }));
+  document.getElementById('needleReset').addEventListener('click', () => {
+    cancelAnimationFrame(frame);
+    dropped = hits = waiting = frame = 0;
+    needles = [];
+    paint();
+    report();
+  });
+  new ResizeObserver(paint).observe(canvas);
+})();
+
+/* ═══════════════════════════════════════════
    NAVBAR — subtle shadow on scroll
    ═══════════════════════════════════════════ */
 const navBar = document.getElementById('navbar');
