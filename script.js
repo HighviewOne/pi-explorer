@@ -889,6 +889,23 @@ window.addEventListener('scroll', () => {
    COPY LINK BUTTON
    ═══════════════════════════════════════════ */
 const SITE_URL = 'https://highviewone.github.io/pi-explorer/';
+/* Phones and tablets: open the device's own share menu (Messages, WhatsApp, …) */
+const shareBtn = document.getElementById('shareBtn');
+if (shareBtn && navigator.share && window.matchMedia('(pointer: coarse)').matches) {
+  shareBtn.hidden = false;
+  shareBtn.addEventListener('click', async () => {
+    try {
+      await navigator.share({
+        title: 'Pi Explorer',
+        text: 'Explore the story of π, and test how many digits you can remember.',
+        url: SITE_URL,
+      });
+    } catch (err) {
+      if (err.name !== 'AbortError') copyBtn.click();  /* AbortError: menu closed without sharing */
+    }
+  });
+}
+
 const copyBtn = document.getElementById('copyBtn');
 if (copyBtn) {
   copyBtn.addEventListener('click', async () => {

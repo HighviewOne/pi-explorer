@@ -426,6 +426,50 @@ test('no symbols that some devices have no font for', async ({ page, request }) 
   expect(missing).toBe(0);
 });
 
+test.describe('phone share button', () => {
+  test.use({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } });
+  const mockShare = (page, error) => page.addInitScript((name) => {
+    navigator.share = async (data) => {
+      window.shared = data;
+      if (name) throw new DOMException('test', name);
+    };
+  }, error);
+
+  test('opens the share menu with the site link', async ({ page }) => {
+    await mockShare(page);
+    await page.goto('./');
+    await page.tap('#shareBtn');
+    expect(await page.evaluate(() => window.shared.url)).toBe('https://highviewone.github.io/pi-explorer/');
+    const box = await page.locator('#shareBtn').boundingBox();
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  });
+
+  test('closing the menu does nothing; a real failure copies the link', async ({ page, context }) => {
+    await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+    await mockShare(page, 'AbortError');
+    await page.goto('./');
+    await page.tap('#shareBtn');
+    await page.waitForTimeout(200);
+    await expect(page.locator('#copyStatus')).toHaveText('');
+    await page.evaluate(() => { navigator.share = async () => { throw new DOMException('test', 'NotAllowedError'); }; });
+    await page.tap('#shareBtn');
+    await expect(page.locator('#copyStatus')).toHaveText('Link copied');
+  });
+
+  test('stays hidden where the browser cannot share', async ({ page }) => {
+    await page.addInitScript(() => { Object.defineProperty(navigator, 'share', { value: undefined }); });
+    await page.goto('./');
+    await expect(page.locator('#copyBtn')).toBeVisible();
+    await expect(page.locator('#shareBtn')).toBeHidden();
+  });
+});
+
+test('desktop keeps the share row as it was', async ({ page }) => {
+  await page.addInitScript(() => { navigator.share = async () => {}; });
+  await page.goto('./');
+  await expect(page.locator('#shareBtn')).toBeHidden();
+});
+
 test('copy link button announces success', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.goto('./');

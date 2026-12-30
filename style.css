@@ -311,6 +311,7 @@ em { color: var(--papyrus); font-style: italic; }
   transition: background 0.2s, border-color 0.2s, transform 0.2s;
   font-family: inherit;
 }
+.share-btn[hidden] { display: none; }
 .share-btn:hover {
   background: rgba(201,162,39,0.18);
   border-color: var(--gold);
