@@ -453,6 +453,30 @@ test('Archimedes step buttons are big enough to tap', async ({ page }) => {
 
 /* ── Content ── */
 
+test('timeline: every entry links to a card that names it', async ({ page }) => {
+  await page.goto('./');
+  const words = ['Rope', 'Pyramid', 'Babylon', 'Rhind', 'Solomon', 'Sulbasutras', 'Archimedes', 'Liu Hui',
+    'Zu Chongzhi', 'Aryabhata', 'Kāshī', 'William Jones', '314 trillion'];
+  const links = page.locator('.tl-item .tl-title');
+  await expect(links).toHaveCount(words.length);
+  for (let i = 0; i < words.length; i++)
+    await expect(page.locator(await links.nth(i).getAttribute('href')), words[i]).toContainText(words[i]);
+  /* every card header gets the gold heading font */
+  for (const h of await page.locator('.egypt-card h4, .culture-card h3').all())
+    await expect(h).toHaveCSS('font-family', /Cinzel/);
+  await page.click('.tl-title[href="#card-israel"]');
+  await expect(page.locator('#card-israel h3')).toBeInViewport();
+});
+
+for (const width of [1280, 390]) {
+  test(`timeline stays short (${width}px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('./');
+    const box = await page.locator('.timeline').boundingBox();
+    expect(box.height).toBeLessThan(width > 800 ? 700 : 1150);
+  });
+}
+
 test('no symbols that some devices have no font for', async ({ page, request }) => {
   for (const f of ['index.html', 'script.js', 'logo.svg'])
     expect(await (await request.get(f)).text(), f).not.toMatch(/[☥✦∤≁⊕]/u);
