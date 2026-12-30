@@ -1321,6 +1321,8 @@ html:not(.js) .fact-btn { display: none; }
   font-style: italic;
 }
 
+.ref-drill-btn { margin-top: 0.8rem; min-height: 2.75rem; }
+
 /* Shake animation */
 @keyframes shake {
   0%, 100% { transform: translateX(0); }

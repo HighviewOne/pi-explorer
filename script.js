@@ -148,6 +148,7 @@ const el = {
   practiceOpts:  document.getElementById('practiceOpts'),
   startSelect:   document.getElementById('startSelect'),
   drillBtn:      document.getElementById('drillBtn'),
+  refDrillBtn:   document.getElementById('refDrillBtn'),
   peekBtn:       document.getElementById('peekBtn'),
   peekDigit:     document.getElementById('peekDigit'),
   streak:        document.getElementById('streak'),
@@ -165,6 +166,12 @@ resetToIdle();
 
 el.startBtn.addEventListener('click', () => (drill ? resetToIdle() : startGame()));
 el.drillBtn.addEventListener('click', startDrill);
+/* Same drill, from beside the study list: works in either mode and scrolls up to the digits */
+el.refDrillBtn.addEventListener('click', () => {
+  setMode('practice');
+  startDrill();
+  el.displayArea.scrollIntoView({ block: 'center' });
+});
 /* keep focus on the hidden input so the phone keyboard stays open */
 el.peekBtn.addEventListener('mousedown', (e) => e.preventDefault());
 el.peekBtn.addEventListener('click', peek);
@@ -459,8 +466,10 @@ function shake() {
    ═══════════════════════════════════════════ */
 function refreshDrillBtn() {
   const n = missedGroups.size;
-  el.drillBtn.hidden = n === 0 || !!drill;
-  el.drillBtn.textContent = `Drill my red groups (${n})`;
+  for (const btn of [el.drillBtn, el.refDrillBtn]) {
+    btn.hidden = n === 0 || !!drill;
+    btn.textContent = `Drill my red groups (${n})`;
+  }
 }
 
 function startDrill() {

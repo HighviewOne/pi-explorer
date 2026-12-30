@@ -204,6 +204,27 @@ test('drill: repeats a group until it is perfect, then clears it', async ({ page
   expect(await page.evaluate(() => localStorage.getItem('piExplorerMissed'))).toBe('[]');
 });
 
+for (const width of [1280, 390]) {
+  test(`drill: the button beside the study list works from Challenge mode (${width}px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('./');
+    await expect(page.locator('#refDrillBtn')).toBeHidden();  /* no red groups yet */
+    await page.evaluate(() => localStorage.setItem('piExplorerMissed', '[2]'));
+    await page.reload();
+    await expect(page.locator('#modeChallenge')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#refDrillBtn')).toHaveText('Drill my red groups (1)');
+    await page.click('#refDrillBtn');
+    await expect(page.locator('#modePractice')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#gameStatus')).toHaveText('Drilling');
+    await expect(page.locator('#hiddenInput')).toBeFocused();
+    await expect(page.locator('#piDisplayArea')).toBeInViewport({ ratio: 1 });
+    await expect(page.locator('#refDrillBtn')).toBeHidden();
+    await type(page, DIGITS.slice(10, 15));
+    await expect(page.locator('#gameMsg')).toContainText('All red groups cleared');
+    await expect(page.locator('#refDrillBtn')).toBeHidden();
+  });
+}
+
 test('drill: Stop Drill returns to practice', async ({ page }) => {
   await page.goto('./');
   await page.evaluate(() => localStorage.setItem('piExplorerMissed', '[4]'));
