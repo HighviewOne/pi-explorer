@@ -235,6 +235,16 @@ function setMode(m) {
   resetToIdle();
 }
 
+/* Facts card button: Practice from digit 761, a 4 and then the six 9s */
+const FEYNMAN_START = 760;
+document.getElementById('feynmanBtn').addEventListener('click', () => {
+  setMode('practice');
+  el.startSelect.value = FEYNMAN_START;
+  startGame();  /* focuses the input within the tap, so phones open the keyboard */
+  el.digitHint.textContent = `Type a ${PI_DIGITS[FEYNMAN_START]}, then the six 9s!`;
+  el.displayArea.scrollIntoView({ block: 'center' });
+});
+
 /* Clear the board and wait for a new run in the current mode */
 function resetToIdle() {
   if (drill) { clearTimeout(drill.timer); drill = null; }

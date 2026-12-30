@@ -125,6 +125,23 @@ test('challenge: the Feynman Point milestone appears at digit 767', async ({ pag
   await expect(page.locator('#milestoneMsg')).toContainText('Feynman Point');
 });
 
+for (const width of [1280, 390]) {
+  test(`Feynman button starts Practice just before the six 9s (${width}px)`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto('./');
+    await page.click('#feynmanBtn');
+    await expect(page.locator('#modePractice')).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('#startSelect')).toHaveValue('760');
+    await expect(page.locator('#hiddenInput')).toBeFocused();
+    await expect(page.locator('#digitHint')).toHaveText('Type a 4, then the six 9s!');
+    await expect(page.locator('#piDisplayArea')).toBeInViewport({ ratio: 1 });
+    await type(page, '4999999');
+    await expect(page.locator('#currentScore')).toHaveText('7');
+    await expect(page.locator('#milestoneMsg')).toContainText('Feynman Point');
+    await expect(page.locator('#personalBest')).toHaveText('0');  /* slips in Practice, not a best */
+  });
+}
+
 /* ── Practice, red groups and drill ── */
 
 test('practice: slips continue the run and red groups survive a reload', async ({ page }) => {
