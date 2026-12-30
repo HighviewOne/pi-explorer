@@ -950,6 +950,72 @@ createFloatingDigits();
 })();
 
 /* ═══════════════════════════════════════════
+   PRINTABLE STUDY SHEET
+   Built when the button is pressed; an ordinary Ctrl+P still prints the page itself
+   ═══════════════════════════════════════════ */
+(function () {
+  const btn   = document.getElementById('printBtn');
+  const sheet = document.getElementById('printSheet');
+  if (!btn || !sheet) return;
+  const make = (tag, cls, text = '') => {
+    const e = document.createElement(tag);
+    e.className = cls;
+    e.textContent = text;
+    return e;
+  };
+
+  /* rows of `perRow` digits in groups of 5; `fill` makes what goes in each group */
+  function rows(count, perRow, cls, fill) {
+    const box = make('div', cls);
+    for (let i = 0; i < count; i += perRow) {
+      const row = make('div', 'ps-row');
+      row.append(make('span', 'ps-label', String(i + 1)));
+      for (let j = i; j < Math.min(i + perRow, count); j += 5) row.append(fill(j));
+      box.append(row);
+    }
+    return box;
+  }
+
+  function build(count, blank) {
+    const red = [...missedGroups].filter(g => g * 5 < count).length;
+    const digits = make('section', 'ps-page');
+    digits.append(
+      make('h1', 'ps-title', `The first ${count.toLocaleString('en')} digits of π`),
+      make('p', 'ps-note', 'The small numbers count the digits after “3.”' +
+        (red ? ` Boxed groups are your red groups: practise ${red === 1 ? 'that one' : `those ${red}`} most.` : '')),
+      make('p', 'ps-three', '3.'),
+      rows(count, 50, 'ps-digits', j =>
+        make('span', missedGroups.has(j / 5) ? 'ps-group ps-red' : 'ps-group', PI_DIGITS.slice(j, j + 5))),
+    );
+    sheet.replaceChildren(digits);
+    if (!blank) return;
+    const boxes = make('section', 'ps-page ps-blank');
+    boxes.append(
+      make('h1', 'ps-title', 'Now from memory!'),
+      make('p', 'ps-note', 'Hide the other page and write one digit in each box. Then check, and circle any you missed.'),
+      make('p', 'ps-three', '3.'),
+      rows(count, 25, 'ps-boxes', () => {
+        const g = make('span', 'ps-group');
+        for (let k = 0; k < 5; k++) g.append(make('i', 'ps-box'));
+        return g;
+      }),
+      make('p', 'ps-score', 'Date ______________     Digits right before my first mistake: ________'),
+    );
+    sheet.append(boxes);
+  }
+
+  btn.addEventListener('click', () => {
+    build(Number(document.getElementById('printCount').value), document.getElementById('printBlank').checked);
+    document.documentElement.classList.add('printing-sheet');
+    window.print();
+  });
+  window.addEventListener('afterprint', () => {
+    document.documentElement.classList.remove('printing-sheet');
+    sheet.replaceChildren();
+  });
+})();
+
+/* ═══════════════════════════════════════════
    BUFFON'S NEEDLE
    Needle length = gap between lines = 1 unit, so the chance of crossing is 2 ÷ π
    ═══════════════════════════════════════════ */

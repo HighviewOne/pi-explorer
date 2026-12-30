@@ -665,6 +665,19 @@
           <p class="ref-note">Groups light up gold as you type them correctly. In Practice, a group with a slip or a peek turns red and stays red (even after you leave) until you clear it with “Drill my red groups”: recall it cleanly once and it turns half gold, twice and it's cleared.</p>
           <p class="quest" id="quest" hidden></p>
           <button type="button" class="drill-btn ref-drill-btn" id="refDrillBtn" hidden>Drill my red groups</button>
+          <div class="print-controls" role="group" aria-label="Printable study sheet">
+            <label class="print-field">Digits to print
+              <select id="printCount">
+                <option value="50">50</option>
+                <option value="100" selected>100</option>
+                <option value="250">250</option>
+                <option value="500">500</option>
+                <option value="1000">1,000</option>
+              </select>
+            </label>
+            <label class="print-field"><input type="checkbox" id="printBlank" checked> Add empty boxes to fill in</label>
+            <button type="button" class="drill-btn" id="printBtn">Print a study sheet</button>
+          </div>
         </div>
 
       </div>
@@ -697,6 +710,9 @@
       <div class="footer-digits" aria-hidden="true">3.14159265358979323846264338327950288419716939937510…</div>
     </div>
   </footer>
+
+  <!-- Study sheet: filled in by script.js, seen only on paper -->
+  <div class="print-sheet" id="printSheet"></div>
 
   <script src="script.js"></script>
 </body>

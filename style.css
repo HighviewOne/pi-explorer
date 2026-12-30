@@ -1349,6 +1349,20 @@ html:not(.js) .fact-btn { display: none; }
 }
 
 .ref-drill-btn { margin-top: 0.8rem; min-height: 2.75rem; }
+.print-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem 1.2rem;
+  margin-top: 1.2rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+.print-controls .drill-btn { min-height: 2.75rem; }
+.print-field { display: inline-flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; font-size: 0.88rem; color: var(--papyrus); cursor: pointer; }
+.print-field select { min-height: 2.75rem; padding: 0 0.7rem; font: inherit; color: var(--gold-lt); background: var(--bg-0); border: 1px solid var(--border); border-radius: 2px; }
+.print-field input { width: 1.25rem; height: 1.25rem; accent-color: var(--gold); }
+html:not(.js) .print-controls { display: none; }
 
 .quest {
   margin-top: 0.9rem;
@@ -1503,4 +1517,27 @@ footer { background: var(--bg-0); }
   .comp-table tbody tr { margin-bottom: 0.4rem; padding: 0.5rem 0; }
   .comp-table tbody th, .comp-table td { padding: 0.15rem 0.9rem; }
   .comp-table td { font-size: 0.78rem; color: var(--papyrus-m); }
+}
+
+/* === Printed study sheet (black on white; red groups are boxed so they show without colour) === */
+.print-sheet { display: none; }
+@page sheet { margin: 14mm; }
+@media print {
+  .printing-sheet, .printing-sheet body { background: #fff; }
+  .printing-sheet body::before, .printing-sheet body::after,
+  .printing-sheet body > :not(.print-sheet) { display: none !important; }
+  .printing-sheet .print-sheet { display: block; page: sheet; color: #000; line-height: 1.25; font-family: 'Lato', Arial, sans-serif; }
+  .ps-blank { break-before: page; }
+  .ps-title { font-size: 18pt; margin-bottom: 2mm; }
+  .ps-note  { font-size: 10pt; margin-bottom: 4mm; }
+  .ps-three { font-size: 15pt; font-weight: 700; margin-bottom: 1mm; }
+  .ps-row   { display: flex; align-items: center; break-inside: avoid; }
+  .ps-label { width: 8mm; flex-shrink: 0; font-size: 7pt; color: #555; }
+  .ps-digits .ps-row   { gap: 0.8mm; margin-bottom: 3.6mm; }
+  .ps-digits .ps-group { padding: 0.5mm 0.4mm; border: 0.4mm solid transparent; font-family: 'Courier New', monospace; font-size: 12pt; }
+  .ps-digits .ps-red   { border-color: #000; font-weight: 700; }
+  .ps-boxes .ps-row    { gap: 3mm; margin-bottom: 3mm; }
+  .ps-boxes .ps-group  { display: flex; }
+  .ps-box   { width: 5.8mm; height: 8mm; border: 0.25mm solid #555; margin-left: -0.25mm; }
+  .ps-score { margin-top: 7mm; font-size: 11pt; white-space: pre-wrap; break-inside: avoid; }
 }

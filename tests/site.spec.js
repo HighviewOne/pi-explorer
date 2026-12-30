@@ -451,6 +451,50 @@ test('Archimedes step buttons are big enough to tap', async ({ page }) => {
   }
 });
 
+/* ── Printable study sheet ── */
+
+test('study sheet: prints the chosen digits, boxes the red groups, adds blanks', async ({ page }) => {
+  await page.addInitScript(() => { window.printed = 0; window.print = () => { window.printed++; }; });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./');
+  await page.evaluate(() => localStorage.setItem('piExplorerMissed', '[2,150]'));
+  await page.reload();
+  for (const sel of ['#printCount', '#printBtn'])
+    expect((await page.locator(sel).boundingBox()).height).toBeGreaterThanOrEqual(44);
+
+  await page.selectOption('#printCount', '250');
+  await page.click('#printBtn');
+  expect(await page.evaluate(() => window.printed)).toBe(1);
+  await expect(page.locator('#printSheet')).toBeHidden();      /* never on screen */
+  const digits = async () => (await page.locator('.ps-digits .ps-group').allTextContents()).join('');
+  expect(await digits()).toBe(DIGITS.slice(0, 250));
+  await expect(page.locator('.ps-red')).toHaveText([DIGITS.slice(10, 15)]);  /* group 150 is past 250 digits */
+  await expect(page.locator('.ps-box')).toHaveCount(250);
+  await page.emulateMedia({ media: 'print' });
+  await expect(page.locator('#printSheet')).toBeVisible();
+  await expect(page.locator('main')).toBeHidden();
+
+  /* afterwards an ordinary print shows the page again */
+  await page.evaluate(() => window.dispatchEvent(new Event('afterprint')));
+  await expect(page.locator('#printSheet')).toBeHidden();
+  await expect(page.locator('main')).toBeVisible();
+  await page.emulateMedia({ media: 'screen' });
+
+  await page.selectOption('#printCount', '1000');
+  await page.uncheck('#printBlank');
+  await page.click('#printBtn');
+  expect(await digits()).toBe(DIGITS.slice(0, 1000));
+  await expect(page.locator('.ps-red')).toHaveCount(2);
+  await expect(page.locator('.ps-box')).toHaveCount(0);
+  await page.emulateMedia({ media: null });
+  for (const format of ['Letter', 'A4']) {   /* all 1,000 digits fit on one page */
+    await page.click('#printBtn');           /* each real print clears the sheet */
+    const pdf = (await page.pdf({ format })).toString('latin1');
+    expect(pdf.match(/\/Type\s*\/Page\b/g), format).toHaveLength(1);
+    await expect(page.locator('.ps-group')).toHaveCount(0);
+  }
+});
+
 /* ── Buffon's Needle ── */
 
 /* same "random" numbers every run, so the test can't fail by bad luck */
