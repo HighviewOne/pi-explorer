@@ -37,7 +37,7 @@
         <li><a href="#facts">π Facts</a></li>
         <li><a href="#challenge">Pi Challenge</a></li>
       </ul>
-      <button class="hamburger" id="hamburgerBtn" aria-label="Toggle navigation" aria-expanded="false">
+      <button class="hamburger" id="hamburgerBtn" aria-label="Toggle navigation" aria-controls="navMenu" aria-expanded="false">
         <span></span>
         <span></span>
         <span></span>
@@ -54,12 +54,15 @@
       <img src="logo.svg" class="hero-logo" alt="Pi Explorer — golden pi symbol inside an Egyptian medallion">
       <h1 class="hero-title">Pi Explorer</h1>
       <p class="hero-subtitle">A Journey Through the Infinite</p>
-      <div class="digit-marquee">
+      <div class="digit-marquee" aria-hidden="true">
         3.14159265358979323846264338327950288419716939937510…
       </div>
-      <a href="#mystery" class="hero-btn">Begin the Journey</a>
+      <div class="hero-actions">
+        <a href="#mystery" class="hero-btn">Begin the Journey</a>
+        <a href="#challenge" class="hero-btn hero-btn-alt">Take the Pi Challenge</a>
+      </div>
 
-      <div class="share-row" aria-label="Share this site">
+      <div class="share-row" role="group" aria-label="Share this site">
         <span class="share-label">Share</span>
         <a class="share-btn share-li"
            href="https://www.linkedin.com/sharing/share-offsite/?url=https%3A%2F%2Fhighviewone.github.io%2Fpi-explorer%2F"
@@ -77,7 +80,7 @@
     </div>
   </section>
 
-  <div class="divider"><span>☥ ◆ ☥ ◆ ☥</span></div>
+  <div class="divider" aria-hidden="true"><span>☥ ◆ ☥ ◆ ☥</span></div>
 
   <!-- ═══════════════════════ MYSTERY OF PI ═══════════════════════ -->
   <section id="mystery">
@@ -88,11 +91,11 @@
         <div class="mystery-text">
           <p>Take any circle in the universe — from a grain of sand to a distant galaxy. Measure its circumference (the distance all the way around). Measure its diameter (straight through the centre). Divide one by the other.</p>
           <p>You will always get the same number: <strong class="gold">3.14159265358979…</strong></p>
-          <p>This number never ends. It never repeats. Mathematicians believe — though no one has yet proved it — that somewhere inside it, every sequence of digits that has ever existed is hidden, waiting to be found.</p>
+          <p>This number never ends, and it never settles into a repeating pattern. Mathematicians suspect — but no one has yet proved — that every finite string of digits, from your birthday to this whole page written as numbers, is hidden somewhere inside it, waiting to be found.</p>
           <p>We call it <strong class="gold">Pi (π)</strong>, and it is one of the deepest mysteries in all of mathematics.</p>
         </div>
         <div class="mystery-visual">
-          <svg class="circle-svg" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" aria-label="Circle showing C divided by d equals pi">
+          <svg class="circle-svg" role="img" viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg" aria-label="Circle showing C divided by d equals pi">
             <!-- Glow ring -->
             <circle cx="150" cy="150" r="104" fill="rgba(201,162,39,0.04)" stroke="rgba(201,162,39,0.08)" stroke-width="8"/>
             <!-- Main circle -->
@@ -115,22 +118,22 @@
 
       <div class="properties-grid">
         <div class="prop-card">
-          <div class="prop-icon">∞</div>
+          <div class="prop-icon" aria-hidden="true">∞</div>
           <h3>Infinite</h3>
-          <p>Pi's decimal expansion never ends. Computers have now calculated over <strong>300 trillion digits</strong> — and it keeps going forever.</p>
+          <p>Pi's decimal expansion never ends. In November 2025 a computer reached <strong>314 trillion digits</strong> — almost exactly 100π trillion — and it keeps going forever.</p>
         </div>
         <div class="prop-card">
-          <div class="prop-icon">≁</div>
+          <div class="prop-icon" aria-hidden="true">≁</div>
           <h3>Irrational</h3>
           <p>Pi cannot be written as a simple fraction. There are no whole numbers p and q where p ÷ q = π exactly.</p>
         </div>
         <div class="prop-card">
-          <div class="prop-icon">∤</div>
+          <div class="prop-icon" aria-hidden="true">∤</div>
           <h3>Transcendental</h3>
           <p>Pi cannot be the solution to any algebraic equation with whole-number coefficients. It <em>transcends</em> algebra itself.</p>
         </div>
         <div class="prop-card">
-          <div class="prop-icon">⊕</div>
+          <div class="prop-icon" aria-hidden="true">⊕</div>
           <h3>Universal</h3>
           <p>Pi appears in physics, probability, statistics, quantum mechanics, and every kind of wave — far beyond circles alone. It is woven into the fabric of the universe.</p>
         </div>
@@ -138,13 +141,13 @@
     </div>
   </section>
 
-  <div class="divider"><span>☥ ◆ ☥ ◆ ☥</span></div>
+  <div class="divider" aria-hidden="true"><span>☥ ◆ ☥ ◆ ☥</span></div>
 
   <!-- ═══════════════════════ HISTORY ═══════════════════════ -->
   <section id="history">
     <div class="container">
       <h2 class="section-title">π Through the Ages</h2>
-      <p class="section-intro">From the banks of the Nile to the courts of ancient China, every great civilisation on Earth independently discovered Pi — each finding their own piece of the infinite.</p>
+      <p class="section-intro">From the banks of the Nile to the courts of ancient China, culture after culture ran into the same stubborn ratio. Some measured it, some approximated it, and a few proved exactly how close they had come. The earliest entries are practical geometry rather than discoveries of π itself — but together they show one number being hunted for thousands of years.</p>
 
       <!-- ── Timeline ── -->
       <div class="timeline">
@@ -153,9 +156,9 @@
           <div class="tl-dot"></div>
           <div class="tl-content">
             <span class="tl-date">c. 3000 BC</span>
-            <div class="tl-head"><span>🇪🇬</span><h3>Egypt — Rope Stretchers</h3></div>
-            <p class="tl-desc">The Harpedonaptai use knotted ropes to map out circular temples and sacred spaces with remarkable accuracy.</p>
-            <span class="tl-val">π ≈ practical geometry</span>
+            <div class="tl-head"><span aria-hidden="true">🇪🇬</span><h3>Egypt — Rope Stretchers</h3></div>
+            <p class="tl-desc">Surveyors stretch ropes to lay out temples and fields. There is no evidence they worked out π — but this is the practical geometry that later mathematics grew from.</p>
+            <span class="tl-val">Practical geometry — no value for π yet</span>
           </div>
         </div>
 
@@ -163,9 +166,9 @@
           <div class="tl-dot"></div>
           <div class="tl-content">
             <span class="tl-date">c. 2560 BC</span>
-            <div class="tl-head"><span>🇪🇬</span><h3>Egypt — Great Pyramid of Giza</h3></div>
-            <p class="tl-desc">The proportions of Khufu's pyramid come remarkably close to π — perimeter ÷ twice the height ≈ π.</p>
-            <span class="tl-val">π ≈ 3.1454</span>
+            <div class="tl-head"><span aria-hidden="true">🇪🇬</span><h3>Egypt — Great Pyramid of Giza</h3></div>
+            <p class="tl-desc">The proportions of Khufu's pyramid come remarkably close to π: its designed perimeter divided by twice its height is 22/7. Whether the builders intended that, nobody knows.</p>
+            <span class="tl-val">22/7 ≈ 3.1429 (implied)</span>
           </div>
         </div>
 
@@ -173,8 +176,8 @@
           <div class="tl-dot"></div>
           <div class="tl-content">
             <span class="tl-date">c. 1900 BC</span>
-            <div class="tl-head"><span>🏺</span><h3>Babylon — Cuneiform Tablets</h3></div>
-            <p class="tl-desc">Clay cuneiform tablets record 25 ÷ 8 as the ratio of a circle's circumference to its diameter.</p>
+            <div class="tl-head"><span aria-hidden="true">🏺</span><h3>Babylon — Cuneiform Tablets</h3></div>
+            <p class="tl-desc">A clay cuneiform tablet gives a rule for circles that implies a circumference 25 ÷ 8 times the diameter.</p>
             <span class="tl-val">π ≈ 3.125</span>
           </div>
         </div>
@@ -183,8 +186,8 @@
           <div class="tl-dot"></div>
           <div class="tl-content">
             <span class="tl-date">c. 1650 BC</span>
-            <div class="tl-head"><span>🇪🇬</span><h3>Egypt — Rhind Mathematical Papyrus</h3></div>
-            <p class="tl-desc">Scribe Ahmes uses 256/81 to solve circular field area problems — only 0.6% off from the true value.</p>
+            <div class="tl-head"><span aria-hidden="true">🇪🇬</span><h3>Egypt — Rhind Mathematical Papyrus</h3></div>
+            <p class="tl-desc">Scribe Ahmes solves circular field problems with a method that implies 256/81 — only 0.6% off from the true value.</p>
             <span class="tl-val">π ≈ 3.16049</span>
           </div>
         </div>
@@ -193,7 +196,7 @@
           <div class="tl-dot"></div>
           <div class="tl-content">
             <span class="tl-date">c. 900 BC</span>
-            <div class="tl-head"><span>📖</span><h3>Ancient Israel — Solomon's Temple</h3></div>
+            <div class="tl-head"><span aria-hidden="true">📖</span><h3>Ancient Israel — Solomon's Temple</h3></div>
             <p class="tl-desc">The Bible describes a great circular basin: "ten cubits across and thirty cubits around" — implying π ≈ 3.</p>
             <span class="tl-val">π ≈ 3</span>
           </div>
@@ -203,7 +206,7 @@
           <div class="tl-dot"></div>
           <div class="tl-content">
             <span class="tl-date">c. 800 – 200 BC</span>
-            <div class="tl-head"><span>🪷</span><h3>India — The Sulbasutras</h3></div>
+            <div class="tl-head"><span aria-hidden="true">🪷</span><h3>India — The Sulbasutras</h3></div>
             <p class="tl-desc">Ancient Vedic texts on building sacred fire altars turn squares into circles of equal area — methods that imply several different values of π.</p>
             <span class="tl-val">π ≈ 3.088 (one of many values)</span>
           </div>
@@ -213,7 +216,7 @@
           <div class="tl-dot tl-dot-major"></div>
           <div class="tl-content">
             <span class="tl-date">c. 250 BC</span>
-            <div class="tl-head"><span>🏛️</span><h3>Greece — Archimedes of Syracuse</h3></div>
+            <div class="tl-head"><span aria-hidden="true">🏛️</span><h3>Greece — Archimedes of Syracuse</h3></div>
             <p class="tl-desc">The first rigorous mathematical proof of π, using polygons with up to 96 sides inscribed in and around a circle.</p>
             <span class="tl-val">3.1408 &lt; π &lt; 3.1429</span>
           </div>
@@ -223,9 +226,9 @@
           <div class="tl-dot"></div>
           <div class="tl-content">
             <span class="tl-date">c. 263 AD</span>
-            <div class="tl-head"><span>🏮</span><h3>China — Liu Hui</h3></div>
-            <p class="tl-desc">Using a polygon with 3,072 sides, Liu Hui calculates π to five accurate decimal places.</p>
-            <span class="tl-val">π ≈ 3.14159</span>
+            <div class="tl-head"><span aria-hidden="true">🏮</span><h3>China — Liu Hui</h3></div>
+            <p class="tl-desc">Liu Hui “cuts the circle” into polygons with up to 3,072 sides and reaches a value of about 3.1416.</p>
+            <span class="tl-val">π ≈ 3.1416</span>
           </div>
         </div>
 
@@ -233,9 +236,9 @@
           <div class="tl-dot tl-dot-major"></div>
           <div class="tl-content">
             <span class="tl-date">c. 480 AD</span>
-            <div class="tl-head"><span>🏮</span><h3>China — Zu Chongzhi</h3></div>
-            <p class="tl-desc">Calculates π to 7 decimal places and finds 355/113 — a record that would stand unbeaten for nearly 1,000 years.</p>
-            <span class="tl-val">π ≈ 3.1415929 &nbsp;✦ World record × 1,000 years</span>
+            <div class="tl-head"><span aria-hidden="true">🏮</span><h3>China — Zu Chongzhi</h3></div>
+            <p class="tl-desc">Pins π between 3.1415926 and 3.1415927 — seven decimal places — and gives the fraction 355/113, correct to six. His record would stand for more than 900 years.</p>
+            <span class="tl-val">3.1415926 &lt; π &lt; 3.1415927 &nbsp;✦ World record for 900+ years</span>
           </div>
         </div>
 
@@ -243,7 +246,7 @@
           <div class="tl-dot"></div>
           <div class="tl-content">
             <span class="tl-date">499 AD</span>
-            <div class="tl-head"><span>🪷</span><h3>India — Aryabhata</h3></div>
+            <div class="tl-head"><span aria-hidden="true">🪷</span><h3>India — Aryabhata</h3></div>
             <p class="tl-desc">Computes 62832 ÷ 20000 and explicitly notes it is an <em>approximation</em> — a remarkably modern scientific attitude.</p>
             <span class="tl-val">π ≈ 3.1416</span>
           </div>
@@ -253,7 +256,7 @@
           <div class="tl-dot tl-dot-major"></div>
           <div class="tl-content">
             <span class="tl-date">1424 AD</span>
-            <div class="tl-head"><span>🌙</span><h3>Islamic Golden Age — Al-Kashi</h3></div>
+            <div class="tl-head"><span aria-hidden="true">🌙</span><h3>Islamic Golden Age — Al-Kashi</h3></div>
             <p class="tl-desc">Jamshīd al-Kāshī of Samarkand computes π to 16 decimal places using a polygon with over 800 million sides.</p>
             <span class="tl-val">π ≈ 3.1415926535897932 &nbsp;✦ World record</span>
           </div>
@@ -263,7 +266,7 @@
           <div class="tl-dot"></div>
           <div class="tl-content">
             <span class="tl-date">1706 AD</span>
-            <div class="tl-head"><span>🔣</span><h3>Wales — William Jones</h3></div>
+            <div class="tl-head"><span aria-hidden="true">🔣</span><h3>Wales — William Jones</h3></div>
             <p class="tl-desc">Welsh mathematician William Jones is the first to use the Greek letter <strong>π</strong> in print to represent the circle ratio. The symbol spreads worldwide after Euler adopts it in 1737.</p>
             <span class="tl-val">The symbol π is born</span>
           </div>
@@ -273,8 +276,8 @@
           <div class="tl-dot tl-dot-major"></div>
           <div class="tl-content">
             <span class="tl-date">2025 AD</span>
-            <div class="tl-head"><span>💻</span><h3>Modern Computing</h3></div>
-            <p class="tl-desc">Computers have now calculated over <strong>300 trillion digits</strong> of π. The journey that began with a knotted rope in ancient Egypt has no end in sight.</p>
+            <div class="tl-head"><span aria-hidden="true">💻</span><h3>Modern Computing</h3></div>
+            <p class="tl-desc">The team at StorageReview calculates <strong>314 trillion digits</strong> of π on a single server, in a run lasting about 110 days. A hunt thousands of years old has no end in sight.</p>
             <span class="tl-val">π = 3.14159265358979… ∞</span>
           </div>
         </div>
@@ -284,7 +287,7 @@
 
       <!-- ── Egypt ── -->
       <div class="culture-header">
-        <span class="culture-flag">🇪🇬</span>
+        <span class="culture-flag" aria-hidden="true">🇪🇬</span>
         <h3>Ancient Egypt</h3>
         <span class="culture-era">c. 3000 – 1650 BC</span>
       </div>
@@ -292,37 +295,37 @@
       <div class="egypt-cards">
         <div class="egypt-card">
           <div class="egypt-card-head">
-            <span class="egypt-icon">🪢</span>
+            <span class="egypt-icon" aria-hidden="true">🪢</span>
             <div>
               <h4>The Rope Stretchers</h4>
               <span class="egypt-date">c. 3000 BC</span>
             </div>
           </div>
           <div class="egypt-card-body">
-            <p>Ancient Egyptian surveyors — called <strong>Harpedonaptai</strong> (rope stretchers) — used knotted ropes to lay out fields, temples, and cities with extraordinary precision.</p>
-            <p>Marking curved temple walls and circular ritual spaces required understanding how far a circular path would travel. Their practical mastery of circles was passed down through generations, forming the living roots of formal geometry.</p>
-            <p>Without these rope stretchers, the great monuments of Egypt could never have been built.</p>
+            <p>Ancient Egyptian surveyors stretched ropes to lay out temples and measure fields. Much later, Greek writers called them <strong>Harpedonaptai</strong> — “rope stretchers”.</p>
+            <p>Did they know about π? No evidence says so. But with a rope and a peg anyone can draw a circle, then measure across it and around it — and the same ratio is always waiting there.</p>
+            <p>Try it yourself with a piece of string and a plate: how close to 3.14 can you get?</p>
           </div>
         </div>
 
         <div class="egypt-card">
           <div class="egypt-card-head">
-            <span class="egypt-icon">🔺</span>
+            <span class="egypt-icon" aria-hidden="true">🔺</span>
             <div>
               <h4>The Great Pyramid of Giza</h4>
               <span class="egypt-date">c. 2560 BC</span>
             </div>
           </div>
           <div class="egypt-card-body">
-            <p>The Great Pyramid of Khufu contains a stunning hidden ratio. Take its base perimeter and divide by twice the height:</p>
-            <div class="formula-block">(4 × 230.4 m) ÷ (2 × 146.5 m) = 921.6 ÷ 293 ≈ <strong>3.1454…</strong></div>
-            <p>Was it on purpose? Most Egyptologists think it comes from the builders' slope rule, the <em>seked</em>: 5½ palms of run for every cubit (7 palms) of rise. That slope works out to exactly 22/7 ≈ 3.1429 — so π may be hiding in the pyramid by happy accident!</p>
+            <p>The Great Pyramid of Khufu contains a stunning hidden ratio. Its design is thought to have been 440 royal cubits along each side and 280 cubits high. Take the base perimeter and divide by twice the height:</p>
+            <div class="formula-block">(4 × 440) ÷ (2 × 280) = 1,760 ÷ 560 = <strong>22/7 ≈ 3.1429</strong></div>
+            <p>That is only about 0.04% away from π. Was it on purpose? Most Egyptologists think it comes from the builders' slope rule, the <em>seked</em>: 5½ palms of run for every cubit (7 palms) of rise. That simple slope makes the ratio come out as 22/7 all by itself — so π may be hiding in the pyramid by happy accident!</p>
           </div>
         </div>
 
         <div class="egypt-card">
           <div class="egypt-card-head">
-            <span class="egypt-icon">📜</span>
+            <span class="egypt-icon" aria-hidden="true">📜</span>
             <div>
               <h4>The Rhind Mathematical Papyrus</h4>
               <span class="egypt-date">c. 1650 BC</span>
@@ -343,14 +346,14 @@
         <!-- Babylon -->
         <div class="culture-card">
           <div class="culture-card-head">
-            <span class="egypt-icon">🏺</span>
+            <span class="egypt-icon" aria-hidden="true">🏺</span>
             <div>
               <h3>Ancient Babylon</h3>
               <span class="egypt-date">c. 1900 – 1600 BC</span>
             </div>
           </div>
           <div class="egypt-card-body">
-            <p>Clay cuneiform tablets unearthed in Mesopotamia show that Babylonian mathematicians used <strong>25/8</strong> as their approximation for π:</p>
+            <p>Babylonian schoolwork usually just took π as 3. But one clay tablet, found at Susa, compares a circle with the hexagon inside it — and its numbers imply <strong>25/8</strong>:</p>
             <div class="formula-block">25 ÷ 8 = 3.125 (error: 0.53%)</div>
             <p>That's within about half a percent of the true value — impressive precision for a civilisation that did its arithmetic in base 60.</p>
           </div>
@@ -359,7 +362,7 @@
         <!-- Ancient Israel -->
         <div class="culture-card">
           <div class="culture-card-head">
-            <span class="egypt-icon">📖</span>
+            <span class="egypt-icon" aria-hidden="true">📖</span>
             <div>
               <h3>Ancient Israel</h3>
               <span class="egypt-date">c. 900 BC</span>
@@ -375,7 +378,7 @@
         <!-- Greece -->
         <div class="culture-card">
           <div class="culture-card-head">
-            <span class="egypt-icon">🏛️</span>
+            <span class="egypt-icon" aria-hidden="true">🏛️</span>
             <div>
               <h3>Ancient Greece</h3>
               <span class="egypt-date">c. 250 BC</span>
@@ -384,14 +387,14 @@
           <div class="egypt-card-body">
             <p><strong>Archimedes of Syracuse</strong> was the first to rigorously calculate π using mathematics alone. He inscribed and circumscribed polygons with up to 96 sides around a circle, proving:</p>
             <div class="formula-block">3 + 10/71 &lt; π &lt; 3 + 1/7</div>
-            <p>The symbol <strong>π</strong> itself comes from the Greek word <em>periphery</em>. It was the Welsh mathematician William Jones who first used the symbol in 1706.</p>
+            <p>The symbol <strong>π</strong> itself probably comes from the Greek word for <em>periphery</em>. It was the Welsh mathematician William Jones who first used the symbol in 1706.</p>
           </div>
         </div>
 
         <!-- India -->
         <div class="culture-card">
           <div class="culture-card-head">
-            <span class="egypt-icon">🪷</span>
+            <span class="egypt-icon" aria-hidden="true">🪷</span>
             <div>
               <h3>Ancient India</h3>
               <span class="egypt-date">c. 800 BC – 499 AD</span>
@@ -408,23 +411,23 @@
         <!-- China -->
         <div class="culture-card">
           <div class="culture-card-head">
-            <span class="egypt-icon">🏮</span>
+            <span class="egypt-icon" aria-hidden="true">🏮</span>
             <div>
               <h3>Ancient China</h3>
               <span class="egypt-date">c. 263 – 480 AD</span>
             </div>
           </div>
           <div class="egypt-card-body">
-            <p>Mathematician <strong>Liu Hui</strong> (263 AD) used a 3,072-sided polygon to calculate π to five decimal places. Then <strong>Zu Chongzhi</strong> (480 AD) went further, calculating:</p>
-            <div class="formula-block">π ≈ 355 ÷ 113 = 3.1415929… (error: 0.000008%)</div>
-            <p>This was the most accurate value in the world for nearly <strong>1,000 years</strong>, and 355/113 remains one of the best simple fractional approximations of π ever found.</p>
+            <p>In 263 AD, <strong>Liu Hui</strong> “cut the circle” into polygons with ever more sides and reached a value of about <strong>3.1416</strong>. Two centuries later, <strong>Zu Chongzhi</strong> (c. 480 AD) went much further, trapping π between two bounds:</p>
+            <div class="formula-block">3.1415926 &lt; π &lt; 3.1415927</div>
+            <p>No one in the world did better for more than <strong>900 years</strong>. He also gave the fraction <strong>355/113 ≈ 3.1415929</strong>, correct to six decimal places — no fraction with a smaller denominator gets closer to π.</p>
           </div>
         </div>
 
         <!-- Islamic Golden Age -->
         <div class="culture-card">
           <div class="culture-card-head">
-            <span class="egypt-icon">🌙</span>
+            <span class="egypt-icon" aria-hidden="true">🌙</span>
             <div>
               <h3>The Islamic Golden Age</h3>
               <span class="egypt-date">c. 800 – 1424 AD</span>
@@ -468,7 +471,7 @@
               <div class="arch-row arch-in"><dt>Inside polygon</dt><dd id="archLower">3.00000</dd></div>
               <div class="arch-row arch-gap"><dt>Size of the trap</dt><dd id="archGap">0.46410</dd></div>
             </dl>
-            <p class="arch-note">Each number is the polygon's perimeter divided by the circle's diameter. Archimedes did it by hand, doubling 6 → 12 → 24 → 48 → 96 sides, and proved 3<sup>10</sup>⁄<sub>71</sub> &lt; π &lt; 3<sup>1</sup>⁄<sub>7</sub> — about 3.1408 &lt; π &lt; 3.1429.</p>
+            <p class="arch-note">Each number is the polygon's perimeter divided by the circle's diameter. Archimedes did it by hand, doubling 6 → 12 → 24 → 48 → 96 sides, and proved 3 + 10/71 &lt; π &lt; 3 + 1/7 — about 3.1408 &lt; π &lt; 3.1429.</p>
           </div>
         </div>
       </div>
@@ -481,16 +484,16 @@
             <tr><th scope="col">Culture &amp; Source</th><th scope="col">Approximation</th><th scope="col">Value</th><th scope="col">Error</th></tr>
           </thead>
           <tbody>
-              <tr><th scope="row">🔵 True π</th><td>—</td><td>3.14159265…</td><td>0%</td></tr>
-              <tr><th scope="row">🔺 Egypt — Great Pyramid (~2560 BC)</th><td>921.6 ÷ 293</td><td>3.14539…</td><td>0.12%</td></tr>
-              <tr><th scope="row">🏺 Babylon (~1900 BC)</th><td>25 ÷ 8</td><td>3.125</td><td>0.53%</td></tr>
-              <tr><th scope="row">📜 Egypt — Rhind Papyrus (~1650 BC)</th><td>256 ÷ 81</td><td>3.16049…</td><td>0.60%</td></tr>
-              <tr><th scope="row">📖 Bible / Israel (~900 BC)</th><td>30 ÷ 10</td><td>3</td><td>4.51%</td></tr>
-              <tr><th scope="row">🏛️ Greece — Archimedes (~250 BC)</th><td>between 223/71 &amp; 22/7</td><td>3.1408 – 3.1429</td><td>≤ 0.04%</td></tr>
-              <tr><th scope="row">🏮 China — Liu Hui (263 AD)</th><td>3,072-sided polygon</td><td>3.14159</td><td>0.00008%</td></tr>
-              <tr><th scope="row">🏮 China — Zu Chongzhi (480 AD)</th><td>355 ÷ 113</td><td>3.1415929…</td><td>0.000008%</td></tr>
-              <tr><th scope="row">🪷 India — Aryabhata (499 AD)</th><td>62832 ÷ 20000</td><td>3.1416</td><td>0.0002%</td></tr>
-              <tr><th scope="row">🌙 Islamic — Al-Kashi (1424 AD)</th><td>16 decimal places</td><td>3.14159265358979…</td><td>&lt; 0.000001%</td></tr>
+              <tr><th scope="row"><span aria-hidden="true">🔵</span> True π</th><td>—</td><td>3.14159265…</td><td>0%</td></tr>
+              <tr><th scope="row"><span aria-hidden="true">🔺</span> Egypt — Great Pyramid (~2560 BC)</th><td>1,760 ÷ 560 cubits (implied)</td><td>3.142857…</td><td>0.04%</td></tr>
+              <tr><th scope="row"><span aria-hidden="true">🏺</span> Babylon (~1900 BC)</th><td>25 ÷ 8</td><td>3.125</td><td>0.53%</td></tr>
+              <tr><th scope="row"><span aria-hidden="true">📜</span> Egypt — Rhind Papyrus (~1650 BC)</th><td>256 ÷ 81</td><td>3.16049…</td><td>0.60%</td></tr>
+              <tr><th scope="row"><span aria-hidden="true">📖</span> Bible / Israel (~900 BC)</th><td>30 ÷ 10</td><td>3</td><td>4.51%</td></tr>
+              <tr><th scope="row"><span aria-hidden="true">🏛️</span> Greece — Archimedes (~250 BC)</th><td>between 223/71 &amp; 22/7</td><td>3.1408 – 3.1429</td><td>≤ 0.04%</td></tr>
+              <tr><th scope="row"><span aria-hidden="true">🏮</span> China — Liu Hui (263 AD)</th><td>polygons up to 3,072 sides</td><td>3.1416</td><td>0.0002%</td></tr>
+              <tr><th scope="row"><span aria-hidden="true">🏮</span> China — Zu Chongzhi (480 AD)</th><td>355 ÷ 113</td><td>3.1415929…</td><td>0.000008%</td></tr>
+              <tr><th scope="row"><span aria-hidden="true">🪷</span> India — Aryabhata (499 AD)</th><td>62832 ÷ 20000</td><td>3.1416</td><td>0.0002%</td></tr>
+              <tr><th scope="row"><span aria-hidden="true">🌙</span> Islamic — Al-Kashi (1424 AD)</th><td>16 decimal places</td><td>3.14159265358979…</td><td>&lt; 0.000001%</td></tr>
           </tbody>
         </table>
       </div>
@@ -498,7 +501,7 @@
     </div>
   </section>
 
-  <div class="divider"><span>☥ ◆ ☥ ◆ ☥</span></div>
+  <div class="divider" aria-hidden="true"><span>☥ ◆ ☥ ◆ ☥</span></div>
 
   <!-- ═══════════════════════ FACTS ═══════════════════════ -->
   <section id="facts">
@@ -516,13 +519,13 @@
         <div class="fact-card">
           <div class="fact-num">2</div>
           <h3>The Feynman Point</h3>
-          <p>At position <strong>762</strong> in Pi's digits, six 9s appear in a row: …<strong>999999</strong>… Physicist Richard Feynman joked he'd memorize Pi to that digit, then say "nine nine nine nine nine nine and so on" — making it sound like Pi was a repeating decimal!</p>
+          <p>At position <strong>762</strong> in Pi's digits, six 9s appear in a row: …<strong>999999</strong>… Physicist Richard Feynman is said to have joked that he'd memorise Pi to that digit, then say "nine nine nine nine nine nine and so on" — making it sound like Pi was a repeating decimal!</p>
         </div>
 
         <div class="fact-card">
           <div class="fact-num">3</div>
           <h3>Space Navigation</h3>
-          <p>NASA's Jet Propulsion Laboratory uses only <strong>15 digits of Pi</strong> to calculate spacecraft trajectories to other planets. With just 40 digits you could measure the circumference of the observable universe with an error smaller than a single hydrogen atom.</p>
+          <p>NASA's Jet Propulsion Laboratory uses only <strong>15 decimal places of Pi</strong> — 3.141592653589793 — for its most accurate journeys between planets. With just 37 decimal places, you could work out the distance around a circle as big as the observable universe to within about the width of a hydrogen atom.</p>
         </div>
 
         <div class="fact-card">
@@ -534,7 +537,7 @@
         <div class="fact-card">
           <div class="fact-num">5</div>
           <h3>Pi in Nature</h3>
-          <p>Pi governs the <strong>swing of a pendulum</strong>, the ripples spreading across a pond, the vibrations of a guitar string, and the fundamental equations of quantum mechanics. One famous study even suggested that winding rivers are, on average, about π times longer than the straight line from source to sea!</p>
+          <p>Pi governs the <strong>swing of a pendulum</strong>, the ripples spreading across a pond, the vibrations of a guitar string, and the fundamental equations of quantum mechanics. You may hear that winding rivers are, on average, π times longer than the straight line from source to sea. A 1996 computer model suggested so — but when people measured more than 250 real rivers, the average was only about 1.9. Even beautiful ideas have to be tested!</p>
         </div>
 
         <div class="fact-card">
@@ -546,20 +549,20 @@
         <div class="fact-card">
           <div class="fact-num">7</div>
           <h3>Memory Records</h3>
-          <p>The world record for memorising Pi is held by <strong>Rajveer Meena</strong> of India, who recited <strong>70,000 digits</strong> in 2015. It took nearly 10 hours — and he wore a blindfold the entire time to prove there was no cheating.</p>
+          <p>The Guinness World Record for memorising Pi went to <strong>Rajveer Meena</strong> of India, who recited <strong>70,000 decimal places</strong> in 2015. It took nearly 10 hours — and he wore a blindfold the entire time to prove there was no cheating.</p>
         </div>
 
         <div class="fact-card">
           <div class="fact-num">8</div>
           <h3>Indiana Pi Bill</h3>
-          <p>In 1897 the Indiana state legislature nearly passed a bill that would have legally defined Pi as <strong>3.2</strong>. A mathematics professor from Purdue happened to be visiting the capitol that day and convinced the senators to drop it permanently.</p>
+          <p>In 1897 the Indiana House of Representatives voted 67–0 for a bill whose geometry made Pi equal <strong>3.2</strong>. Clarence Waldo, a mathematics professor from Purdue, happened to be visiting the State House and explained the mistake to the senators. They postponed the bill indefinitely, and it never became law.</p>
         </div>
 
       </div>
     </div>
   </section>
 
-  <div class="divider"><span>☥ ◆ ☥ ◆ ☥</span></div>
+  <div class="divider" aria-hidden="true"><span>☥ ◆ ☥ ◆ ☥</span></div>
 
   <!-- ═══════════════════════ CHALLENGE ═══════════════════════ -->
   <section id="challenge">
@@ -604,7 +607,7 @@
           <div class="pi-display" id="piDisplay">
             <span class="pi-prefix">3.</span><span id="typedDigits"></span><span class="digit-peek" id="peekDigit"></span><span class="cursor-blink" id="gameCursor">_</span>
           </div>
-          <div class="digit-hint" id="digitHint">Press any digit key, or click Begin below</div>
+          <div class="digit-hint" id="digitHint">Press any digit key, or click Start Challenge below</div>
         </div>
 
         <!-- Messages -->
@@ -613,13 +616,13 @@
 
         <!-- Controls -->
         <div class="game-controls">
-          <button class="btn-gold" id="startBtn">Begin the Journey</button>
+          <button class="btn-gold" id="startBtn">Start Challenge</button>
           <button type="button" class="btn-ghost" id="peekBtn" hidden>Peek <span class="key-hint">(P)</span></button>
         </div>
 
         <!-- Hidden input for mobile keyboard capture -->
         <input type="text" id="hiddenInput" class="hidden-input" inputmode="numeric" autocomplete="off" autocorrect="off" spellcheck="false" aria-label="Next digit of pi" tabindex="-1">
-        <p class="tap-hint">📱 On mobile: tap the digit display, then use your number keyboard</p>
+        <p class="tap-hint"><span aria-hidden="true">📱</span> On mobile: tap the digit display, then use your number keyboard</p>
 
         <!-- Reference digits -->
         <div class="pi-reference">
@@ -636,13 +639,26 @@
 
   <!-- ═══════════════════════ FOOTER ═══════════════════════ -->
   <footer>
-    <div class="divider"><span>☥ ◆ ☥ ◆ ☥</span></div>
+    <div class="divider" aria-hidden="true"><span>☥ ◆ ☥ ◆ ☥</span></div>
     <div class="footer-inner">
-      <div class="footer-pi">π</div>
+      <div class="footer-pi" aria-hidden="true">π</div>
       <p class="footer-dedication">Made with ∞ love for our <em>Pi Explorer</em></p>
       <p class="footer-quote">"The infinite! No other question has ever moved so profoundly the spirit of man."</p>
       <p class="footer-attr">— David Hilbert</p>
-      <div class="footer-digits">3.14159265358979323846264338327950288419716939937510…</div>
+      <nav class="footer-sources" aria-labelledby="sourcesTitle">
+        <h2 id="sourcesTitle">Sources &amp; Further Reading</h2>
+        <ul>
+          <li><a href="https://mathshistory.st-andrews.ac.uk/HistTopics/Pi_chronology/">A chronology of π</a> — MacTutor History of Mathematics</li>
+          <li><a href="https://en.wikipedia.org/wiki/Rope_stretcher">Rope stretchers</a> — Wikipedia</li>
+          <li><a href="https://www.storagereview.com/review/storagereview-sets-new-pi-record-314-trillion-digits-on-a-dell-poweredge-r7725">The 314-trillion-digit record</a> — StorageReview</li>
+          <li><a href="https://www.jpl.nasa.gov/edu/news/how-many-decimals-of-pi-do-we-really-need/">How many decimals of Pi do we really need?</a> — NASA JPL</li>
+          <li><a href="https://www.scientificamerican.com/article/does-pi-contain-all-of-shakespeare/">Does Pi contain all of Shakespeare?</a> — Scientific American</li>
+          <li><a href="https://www.theguardian.com/science/alexs-adventures-in-numberland/2015/mar/14/pi-day-2015-pi-rivers-truth-grime">The truth about Pi and rivers</a> — James Grime, The Guardian</li>
+          <li><a href="https://www.guinnessworldrecords.com/news/2021/7/smartest-records-most-pi-places-memorised-human-calculator-666628">Most Pi places memorised</a> — Guinness World Records</li>
+          <li><a href="https://www.scientificamerican.com/article/the-story-behind-indianas-1897-vote-to-change-the-value-of-pi/">The Indiana Pi bill</a> — Scientific American</li>
+        </ul>
+      </nav>
+      <div class="footer-digits" aria-hidden="true">3.14159265358979323846264338327950288419716939937510…</div>
     </div>
   </footer>
 

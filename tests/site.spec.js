@@ -285,7 +285,52 @@ test('Archimedes slider traps π between the polygons', async ({ page }) => {
   await expect(page.locator('#archInner')).toHaveAttribute('points', /^(\S+ ){95}\S+$/);
 });
 
+test('Archimedes step buttons are big enough to tap', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('./');
+  for (const b of await page.locator('.arch-steps button').all()) {
+    const box = await b.boundingBox();
+    expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(44);
+  }
+});
+
+/* ── Content ── */
+
+test('comparison table errors match the values shown', async ({ page }) => {
+  await page.goto('./');
+  const rows = await page.locator('.comp-table tbody tr').evaluateAll((trs) =>
+    trs.map((tr) => [...tr.children].map((c) => c.textContent)));
+  let checked = 0;
+  for (const [name, , value, error] of rows) {
+    if (!/^[\d.]+…?$/.test(value) || !/^[\d.]+%$/.test(error) || error === '0%') continue;
+    const real = Math.abs(parseFloat(value) - Math.PI) / Math.PI * 100;
+    expect(Math.abs(real - parseFloat(error)) / real, name).toBeLessThan(0.2);
+    checked++;
+  }
+  expect(checked).toBeGreaterThanOrEqual(7);
+});
+
+test('footer lists sources, and decorations are hidden from screen readers', async ({ page }) => {
+  await page.goto('./');
+  await expect(page.locator('.footer-sources a[href^="https://"]')).toHaveCount(8);
+  await expect(page.locator('.divider:not([aria-hidden="true"])')).toHaveCount(0);
+  await expect(page.locator('.digit-marquee')).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('.footer-digits')).toHaveAttribute('aria-hidden', 'true');
+});
+
 /* ── Navigation ── */
+
+test('hero links to the Challenge, whose button says what it does', async ({ page }) => {
+  await page.goto('./');
+  await page.click('.hero-btn-alt');
+  await expect(page).toHaveURL(/#challenge$/);
+  await expect(page.locator('#startBtn')).toHaveText('Start Challenge');
+  await page.click('#modePractice');
+  await expect(page.locator('#startBtn')).toHaveText('Start Practice');
+  await page.click('#modeChallenge');
+  await expect(page.locator('#startBtn')).toHaveText('Start Challenge');
+});
+
 
 test('mobile menu ignores small scrolls but closes on a real one', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

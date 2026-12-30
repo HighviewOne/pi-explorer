@@ -241,10 +241,10 @@ function resetToIdle() {
   showContext();
   el.cursor.style.display = 'inline';
   el.gameStatus.textContent = 'Ready';
-  el.startBtn.textContent   = practice ? 'Start Practice' : 'Begin the Journey';
+  el.startBtn.textContent   = practice ? 'Start Practice' : 'Start Challenge';
   el.digitHint.textContent  = practice
     ? `Starting at digit ${start + 1}. Press a digit key, or click Start Practice below`
-    : 'Press any digit key, or click Begin below';
+    : 'Press any digit key, or click Start Challenge below';
 
   hideMsg();
   hideMilestone();

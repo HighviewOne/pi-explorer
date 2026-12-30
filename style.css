@@ -243,6 +243,14 @@ em { color: var(--papyrus); font-style: italic; }
   box-shadow: 0 8px 32px rgba(201,162,39,0.55);
 }
 
+.hero-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.9rem; }
+.hero-btn-alt {
+  color: var(--gold-lt);
+  background: rgba(9,4,1,0.6);
+  box-shadow: inset 0 0 0 1px var(--gold);
+}
+.hero-btn-alt:hover { box-shadow: inset 0 0 0 1px var(--gold-lt), 0 8px 32px rgba(201,162,39,0.3); }
+
 /* Pyramid silhouettes */
 .hero-pyramids {
   position: absolute;
@@ -770,6 +778,8 @@ em { color: var(--papyrus); font-style: italic; }
   background: rgba(201,162,39,0.05);
   border: 1px solid var(--border);
   border-radius: 2px;
+  min-width: 2.75rem;   /* 44px: comfortable for thumbs */
+  min-height: 2.75rem;
   padding: 0.25rem 0.6rem;
   cursor: pointer;
 }
@@ -795,7 +805,6 @@ html:not(.js) .arch-controls { display: none; }
 .arch-gap { border-bottom: none; }
 .arch-gap dt, .arch-gap dd { color: var(--papyrus-m); font-weight: 400; }
 .arch-note { margin-top: 1rem; font-size: 0.82rem; color: var(--papyrus-d); line-height: 1.6; }
-.arch-note sup, .arch-note sub { font-size: 0.7em; }
 
 .comparison-box {
   background: var(--bg-card);
@@ -1333,6 +1342,19 @@ footer { background: var(--bg-0); }
   letter-spacing: 0.25em;
   margin-bottom: 2rem;
 }
+.footer-sources { max-width: 560px; margin: 0 auto 2rem; }
+.footer-sources h2 {
+  font-family: 'Cinzel', Georgia, serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--gold);
+  letter-spacing: 0.1em;
+  margin-bottom: 0.6rem;
+}
+.footer-sources ul { list-style: none; margin: 0; padding: 0; }
+.footer-sources li { font-size: 0.85rem; color: var(--papyrus-d); line-height: 1.5; padding: 0.3rem 0; }
+.footer-sources a { color: var(--papyrus-m); }
+.footer-sources a:hover { color: var(--gold-lt); }
 .footer-digits {
   font-family: 'Lato', monospace;
   font-size: 0.72rem;
