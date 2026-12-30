@@ -1130,6 +1130,7 @@ html:not(.js) .fact-btn { display: none; }
 }
 .digit-peek:empty { display: none; }
 
+.speed { text-align: center; font-size: 0.85rem; color: var(--papyrus); margin-bottom: 0.8rem; }
 .streak {
   text-align: center;
   font-family: 'Cinzel', Georgia, serif;

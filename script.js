@@ -95,6 +95,21 @@ function saveStreak() {
   try { localStorage.setItem(STREAK_KEY, JSON.stringify(streak)); } catch { /* not persisted */ }
 }
 
+/* Fastest Challenge run: { dpm: digits a minute, digits: length of that run }.
+   Short bursts don't count, or five quick digits would beat everything */
+const SPEED_KEY = 'piExplorerSpeed';
+const SPEED_MIN = 50;
+function loadSpeed() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SPEED_KEY) || 'null');
+    if (s && Number.isInteger(s.dpm) && s.dpm > 0 && Number.isInteger(s.digits)) return s;
+  } catch { /* fall through */ }
+  return { dpm: 0, digits: 0 };
+}
+function saveSpeed() {
+  try { localStorage.setItem(SPEED_KEY, JSON.stringify(fastest)); } catch { /* not persisted */ }
+}
+
 /* Groups of 5 (index = first digit / 5) slipped on in Practice; cleared by drilling */
 const MISSED_KEY = 'piExplorerMissed';
 function loadMissed() {
@@ -140,6 +155,8 @@ let mileSeen    = new Set();
 let missedGroups = loadMissed();
 let halfGroups   = loadHalf();   /* always a subset of missedGroups */
 let streak      = loadStreak();
+let fastest     = loadSpeed();
+let timed       = { digits: 0, first: 0, last: 0 };  /* Challenge run: digits right, times of the first and last */
 let peeks       = 0;             /* practice: digits revealed with Peek this run */
 let peekedPos   = -1;            /* index currently revealed by Peek, or -1 */
 let clean       = 0;             /* practice: digits typed right without help */
@@ -174,6 +191,7 @@ const el = {
   peekBtn:       document.getElementById('peekBtn'),
   peekDigit:     document.getElementById('peekDigit'),
   streak:        document.getElementById('streak'),
+  speed:         document.getElementById('speed'),
 };
 
 let refGroups = [];  /* one span per 5 digits */
@@ -276,6 +294,8 @@ document.getElementById('feynmanBtn').addEventListener('click', () => {
 
 /* Clear the board and wait for a new run in the current mode */
 function resetToIdle() {
+  bankSpeed();  /* a run that's restarted or left still counts */
+  timed = { digits: 0, first: 0, last: 0 };
   if (drill) { clearTimeout(drill.timer); drill = null; }
   active = false;
   const practice = mode === 'practice';
@@ -375,6 +395,11 @@ function correct(d) {
   if (drill) { drillStep(); return; }
   if (helped) refreshDrillBtn();
 
+  if (mode === 'challenge') {
+    timed.last = performance.now();
+    if (!timed.digits) timed.first = timed.last;
+    timed.digits++;
+  }
   if (mode === 'challenge' && pos > bestScore) {
     bestScore = pos;
     saveBest(bestScore);
@@ -415,13 +440,15 @@ function wrong(correctDigit) {
     ? 'The first digit after <strong>3.</strong> is…'
     : `You reached digit <strong>${pos}</strong>! Digit ${pos + 1} is…`;
 
+  const speedNote = speedMessage();
   el.gameMsg.className = 'game-msg wrong';
   el.gameMsg.innerHTML =
     `<strong>Not quite!</strong> ${scoreText}` +
     `<span class="wrong-digit-reveal">${correctDigit}</span>` +
     (pos > runStartBest
       ? '🎉 That was a new personal best!'
-      : '');
+      : '') +
+    speedNote;
   if (pos > runStartBest && pos >= 5) celebrate(false);
 
   el.digitHint.textContent = 'Click "Try Again" or press a digit key to start over.';
@@ -435,7 +462,7 @@ function allComplete() {
   el.gameMsg.className = 'game-msg best';
   if (mode === 'challenge') {
     el.gameMsg.innerHTML =
-      '👑 <strong>INCREDIBLE!</strong> You\'ve recited all 1,000 digits of Pi without a single mistake!<br>You are the <em>Pi Explorer Supreme</em>!';
+      '👑 <strong>INCREDIBLE!</strong> You\'ve recited all 1,000 digits of Pi without a single mistake!<br>You are the <em>Pi Explorer Supreme</em>!' + speedMessage();
   } else {
     const typed = TOTAL - start;
     el.gameMsg.innerHTML = slips === 0
@@ -469,6 +496,7 @@ function updateStats() {
     const when = bestScore > 0 && bestDate ? formatBestDate(bestDate) : '';
     el.bestDate.textContent     = when ? `set ${when}` : '';
   }
+  renderSpeed();
   refreshPeekBtn();
 }
 
@@ -596,6 +624,43 @@ function peek() {
 function clearPeek() {
   peekedPos = -1;
   el.peekDigit.textContent = '';
+}
+
+/* ═══════════════════════════════════════════
+   SPEED (Challenge only)
+   ═══════════════════════════════════════════ */
+/* Digits a minute from the first digit to the last right one, so thinking time before
+   the start, or before the mistake that ends a run, doesn't count. 0 = too early to say */
+function speedNow() {
+  if (timed.digits < 5) return 0;
+  return Math.round((timed.digits - 1) * 60000 / Math.max(1, timed.last - timed.first));
+}
+
+/* Keep this run's speed if it's a record; true when it is */
+function bankSpeed() {
+  const dpm = speedNow();
+  if (timed.digits < SPEED_MIN || dpm <= fastest.dpm) return false;
+  fastest = { dpm, digits: timed.digits };
+  saveSpeed();
+  return true;
+}
+window.addEventListener('pagehide', bankSpeed);
+
+/* For the end-of-run message */
+function speedMessage() {
+  const dpm = speedNow();
+  if (!dpm) return '';
+  const record = bankSpeed();
+  renderSpeed();
+  return `<br>⚡ ${dpm} digits a minute${record ? ': your fastest yet!' : '.'}`;
+}
+
+function renderSpeed() {
+  el.speed.hidden = mode !== 'challenge';
+  const dpm = speedNow();
+  if (dpm)              el.speed.textContent = `⚡ ${dpm} digits a minute` + (fastest.dpm ? ` · fastest ${fastest.dpm}` : '');
+  else if (fastest.dpm) el.speed.textContent = `⚡ Fastest: ${fastest.dpm} digits a minute, over ${fastest.digits.toLocaleString('en')} digits`;
+  else                  el.speed.textContent = `⚡ Type ${SPEED_MIN} digits in one run to set a speed record`;
 }
 
 /* ═══════════════════════════════════════════

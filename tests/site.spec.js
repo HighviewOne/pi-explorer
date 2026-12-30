@@ -374,6 +374,62 @@ test('streak: starts at day 1, extends from yesterday, resets after a gap', asyn
 
 /* ── Keys typed in other controls ── */
 
+/* one digit every `gap` ms on a stopped clock, so speeds are exact */
+async function typeAt(page, digits, gap) {
+  for (const d of digits) {
+    await page.clock.runFor(gap);
+    await page.keyboard.press(d);
+  }
+}
+
+test('speed: digits a minute, with a record only from 50 digits', async ({ page }) => {
+  await page.clock.install({ time: new Date('2027-01-10T12:00:00') });
+  await page.goto('./');
+  await toGame(page);
+  await page.clock.pauseAt(new Date('2027-01-10T13:00:00'));
+  const speed = page.locator('#speed'), msg = page.locator('#gameMsg');
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('piExplorerSpeed')));
+  await expect(speed).toHaveText('⚡ Type 50 digits in one run to set a speed record');
+
+  /* 49 digits: shown, but no record; the long think before the mistake doesn't count */
+  await typeAt(page, DIGITS.slice(0, 49), 250);
+  await expect(speed).toHaveText('⚡ 240 digits a minute');
+  await page.clock.runFor(30000);
+  await page.keyboard.press(wrongDigit(DIGITS[49]));
+  await expect(msg).toContainText('240 digits a minute.');
+  expect(await saved()).toBeNull();
+
+  /* 50 digits: a record */
+  await typeAt(page, DIGITS.slice(0, 50), 500);
+  await page.keyboard.press(wrongDigit(DIGITS[50]));
+  await expect(msg).toContainText('120 digits a minute: your fastest yet!');
+  expect(await saved()).toEqual({ dpm: 120, digits: 50 });
+
+  /* slower: the record stays */
+  await typeAt(page, DIGITS.slice(0, 60), 1000);
+  await expect(speed).toHaveText('⚡ 60 digits a minute · fastest 120');
+  await page.keyboard.press(wrongDigit(DIGITS[60]));
+  await expect(msg).not.toContainText('fastest yet');
+  expect(await saved()).toEqual({ dpm: 120, digits: 50 });
+
+  /* faster, then Restart instead of a mistake: still counts */
+  await typeAt(page, DIGITS.slice(0, 55), 400);
+  await page.click('#startBtn');
+  await expect(speed).toHaveText('⚡ Fastest: 150 digits a minute, over 55 digits');
+
+  /* faster again, then the page is closed mid-run */
+  await typeAt(page, DIGITS.slice(0, 52), 300);
+  await page.reload();
+  await expect(speed).toHaveText('⚡ Fastest: 200 digits a minute, over 52 digits');
+
+  await page.click('#modePractice');
+  await expect(speed).toBeHidden();
+  await toGame(page);
+  await typeAt(page, DIGITS.slice(0, 55), 100);
+  await page.click('#modeChallenge');
+  await expect(speed).toHaveText('⚡ Fastest: 200 digits a minute, over 52 digits');  /* Practice doesn't count */
+});
+
 test('digits typed in the "Start at" menu do not start a run', async ({ page }) => {
   await page.goto('./');
   await toGame(page);
